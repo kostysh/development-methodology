@@ -6,10 +6,11 @@ states what requires action in the adopting project.
 
 ## 5.5.0
 
-- Install the guide and companion side by side with the previous version
-  using the [update procedure](ADOPTION.md#updating-the-methodology).
-  Retain your filled profile, current admission and checks. Keep the
-  previous version and settings for rollback.
+- Apply selected changes to a project-maintained guide in place. Recording
+  an upstream guide version in the filled profile is optional. For a
+  released installation, use the [side-by-side update procedure](ADOPTION.md#updating-the-methodology)
+  and keep the previous installation and settings for rollback. Retain the
+  filled profile, current admission and checks.
 - Owners can commission [authorized author handoff](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs)
   for ordinary default-branch PRs. Record the trusted Ready actors, evidence
   and dependency source. Independent PASS remains the default.

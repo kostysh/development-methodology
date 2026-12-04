@@ -28,7 +28,7 @@ primary checkout with Node.js 24.12–24.x on Linux, npm, Git, GitHub CLI
 (including `gh attestation verify`) and GNU coreutils. Choose a durable
 `METHODOLOGY_RELEASES` path outside agent-writable roots or use the default
 below. The installer places the
-[5.5.1 release](https://github.com/kostysh/development-methodology/releases/tag/methodology-v5.5.1)
+[5.5.2 release](https://github.com/kostysh/development-methodology/releases/tag/methodology-v5.5.2)
 in a fresh version directory. Use the existing project instructions and
 filled profile in their current locations. For a first installation, copy
 the blank profile to a project-owned file outside the release directory.
@@ -39,7 +39,7 @@ the blank profile to a project-owned file outside the release directory.
   project=$(git rev-parse --show-toplevel)
   root=${METHODOLOGY_RELEASES:-"${XDG_DATA_HOME:-$HOME/.local/share}/development-methodology/$(basename "$project")/releases"}
   case "$root" in /*) ;; *) echo "Choose an absolute release path" >&2; exit 1 ;; esac
-  version=5.5.1
+  version=5.5.2
   tag="methodology-v$version"
   repo=kostysh/development-methodology
   dest="$root/$version"

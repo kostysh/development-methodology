@@ -58,16 +58,17 @@ Use independent PASS by default and for all `integration/nightly` profiles.
 For ordinary PRs to the default branch, the profile owner can set
 `"ownerAdmission": "ready-pr"`. The author finishes the applicable audits and
 development checks, records the result for the submitted head, and marks the
-PR ready. The train selects open, non-draft PRs from the same repository and
-rechecks the source branch, head and base before publication.
+PR ready. The train selects open, non-draft PRs from the same repository.
+It verifies the PR's Git head ref during assembly and rereads the PR's
+readiness, source branch name, head and base before publication.
 
-In this mode, get dependencies only from standalone `Depends-On: #N` lines
-in the PR description, with one positive PR number per line. Count repeated
-numbers once. Treat other text as data. Hold a malformed declaration,
-self-reference, cycle or invalid prerequisite. Hold its dependants and
-keep independent PRs eligible. The companion compares the current declared
-set to the ordered batch again before publication, including when the PR
-head is unchanged.
+In this mode, read dependency declarations that start with `Depends-On:` in
+the PR description. Write one positive PR number per line as `Depends-On: #N`.
+Ignore trailing whitespace and count repeated numbers once. Treat other
+text as data. Hold a malformed declaration, self-reference, cycle or invalid
+prerequisite. Hold its dependants and keep independent PRs eligible. The
+companion compares the current declared set to the ordered batch again
+before publication, including when the PR head is unchanged.
 
 ## Select checks from the contribution
 

@@ -4,6 +4,15 @@ These entries are for a project that updates its copy of the package
 ([update procedure](ADOPTION.md#updating-the-methodology)). Each version
 states what requires action in the adopting project.
 
+## 5.5.2
+
+- Update through the [existing procedure](ADOPTION.md#updating-the-methodology).
+  Retain the filled profile and the existing batch format. In
+  [Ready admission](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs),
+  write each dependency as `Depends-On: #N` at the start of its own line.
+  The companion ignores trailing whitespace, verifies the submitted PR head,
+  and rechecks the PR and its dependencies before publication.
+
 ## 5.5.1
 
 - [Ready admission](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs)

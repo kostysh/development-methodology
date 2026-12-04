@@ -100,8 +100,8 @@ function batch(path: string, c: Profile): Batch {
     oid(p.head);
     need(positive(p.pr) && Array.isArray(p.dependencies) && p.dependencies.every(positive) &&
       !p.dependencies.includes(p.pr), "Invalid PR or dependencies");
-    if (c.ownerAdmission === "ready-pr") {
-      need(line(p.ref) && positive(p.readyEvent) && line(p.evidence) && p.review === undefined &&
+    if (c.ownerAdmission === "ready-pr" && p.review === undefined) {
+      need(line(p.ref) && positive(p.readyEvent) && line(p.evidence) &&
         new Set(p.dependencies).size === p.dependencies.length,
         "Expected exact ref, Ready event and author evidence for PR #" + p.pr);
       continue;
@@ -110,6 +110,9 @@ function batch(path: string, c: Profile): Batch {
     need(v && v.repository === c.repository && v.branch === c.branch && v.head === p.head && v.base === b.base &&
       v.pr === p.pr && line(v.ref) && v.verdict === "PASS" && line(v.reviewer) && line(v.evidence),
       "Missing independent PASS for exact repository, target, base, PR, source ref and head: #" + p.pr);
+    if (c.ownerAdmission === "ready-pr")
+      need(p.readyEvent === undefined && p.evidence === undefined && new Set(p.dependencies).size === p.dependencies.length,
+        "Use one admission record for PR #" + p.pr);
     p.ref = v.ref;
   }
   return b;
@@ -149,18 +152,33 @@ class OwnerReader extends GitHub {
     return this.pull(raw);
   }
   verifyReady(item: Item, actors: number[]) {
-    type Event = { id: number; event: string; actor: { id: number; login: string } | null };
-    const event = this.pages<Event>(this.repo("issues/" + item.pr + "/timeline"))
-      .filter(row => row.event === "ready_for_review" || row.event === "convert_to_draft").at(-1);
-    need(event?.event === "ready_for_review" && event.id === item.readyEvent && event.actor,
-      "Missing or changed GitHub Ready transition for #" + item.pr);
-    const actor = event.actor;
-    need(actors.includes(actor.id) && /^[A-Za-z0-9-]+$/.test(actor.login),
-      "Unauthorized GitHub Ready actor for #" + item.pr);
-    const grant = this.api<{ permission: string; user?: { id: number } }>(
-      this.repo("collaborators/" + actor.login + "/permission"));
+    type Event = { id: number; event: string; created_at: string; actor: { id: number; login: string } | null };
+    let event: Event | undefined;
+    try {
+      const observed = this.pages<Event>(this.repo("issues/" + item.pr + "/timeline"))
+        .filter(row => row.event === "ready_for_review" || row.event === "convert_to_draft")
+        .map(row => ({ row, time: Date.parse(row.created_at) }));
+      observed.sort((a, b) => b.time - a.time);
+      if (observed.every(row => Number.isFinite(row.time)) && observed[0]?.time !== observed[1]?.time)
+        event = observed[0]?.row;
+    } catch { /* An unreadable timeline can use exact independent PASS. */ }
+    const actor = event?.event === "ready_for_review" ? event.actor : undefined;
+    if (!actor || !positive(actor.id) || typeof actor.login !== "string" || !/^[A-Za-z0-9-]+$/.test(actor.login)) {
+      need(item.review, "Missing or changed GitHub Ready transition for #" + item.pr);
+      return;
+    }
+    need(actors.includes(actor.id), "Unauthorized GitHub Ready actor for #" + item.pr);
+    let grant;
+    try {
+      grant = this.api<{ permission: string; user?: { id: number } }>(
+        this.repo("collaborators/" + actor.login + "/permission"));
+    } catch {
+      need(item.review, "Cannot verify GitHub Ready actor authority for #" + item.pr);
+      return;
+    }
     need(grant.user?.id === actor.id && ["write", "admin"].includes(grant.permission),
       "GitHub Ready actor lacks repository write authority for #" + item.pr);
+    need(item.review || event?.id === item.readyEvent, "Missing or changed GitHub Ready transition for #" + item.pr);
   }
   postHold(pr: number, body: string, authorityFd: number) {
     command("gh", ["api", "--hostname", "github.com", "-X", "POST", this.repo("issues/" + pr + "/comments"), "--input", "-"],

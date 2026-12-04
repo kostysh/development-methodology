@@ -152,7 +152,8 @@ console.log(JSON.stringify(value));
   function ready(pr: number, path: string, dependencies: number[] = [], value?: string) {
     Object.assign(profile, { ownerAdmission: "ready-pr", readyActors: [42] });
     const submission = pull(pr, path, dependencies, value);
-    const event = { id: 1000 + pr, event: "ready_for_review", actor: { id: 42, login: "submitter" } };
+    const event = { id: 1000 + pr, event: "ready_for_review", created_at: "2026-01-03T11:00:00Z",
+      actor: { id: 42, login: "submitter" } };
     endpoints[repoPath + "/issues/" + pr + "/timeline?per_page=100&page=1"] = [event];
     endpoints[repoPath + "/collaborators/submitter/permission"] = { permission: "write", user: {id: 42} };
     return { pr, head: submission.head, dependencies, ref: submission.review.ref, readyEvent: event.id,
@@ -346,6 +347,27 @@ test("owner Ready batches hold conflicts and invalid predecessors and preserve i
   assert.equal(git(f.remote, "rev-parse", "main"), candidate);
   for (const excluded of [second, dependent, ...cyclic, protectedChange])
     assert.equal(git(f.remote, "merge-base", candidate, excluded.head), f.base);
+});
+
+test("owner Ready profile accepts exact independent PASS for an unobservable transition and holds a known unauthorized actor", t => {
+  const f = setup(t, "main");
+  const ready = f.ready(1, "same-batch");
+  const reviewed = f.pull(2, "independently-reviewed");
+  const timeline = repoPath + "/issues/2/timeline?per_page=100&page=1";
+  f.endpoints[timeline] = [
+    { event: "ready_for_review", id: 1002, created_at: "2026-01-03T11:05:00Z", actor: { id: 99, login: "other" } },
+    { event: "ready_for_review", id: 1000, created_at: "2026-01-03T11:00:00Z", actor: { id: 42, login: "submitter" } },
+  ];
+  assert.match(f.run("owner-prepare", [ready, reviewed]).stderr, /Unauthorized GitHub Ready actor for #2/);
+  delete f.endpoints[timeline];
+  const stale = { ...reviewed, review: { ...reviewed.review, base: ready.head } };
+  assert.match(f.run("owner-prepare", [ready, stale]).stderr, /Missing independent PASS/);
+  const candidate = f.prepare([ready, reviewed]);
+  f.result(candidate, "success");
+  const published = f.run("owner-publish", [ready, reviewed], candidate);
+  assert.equal(published.status, 0, published.stderr);
+  assert.deepEqual(JSON.parse(published.stdout).pulls, [1, 2]);
+  assert.equal(git(f.remote, "rev-parse", "main"), candidate);
 });
 
 test("owner scopes the combined candidate, finishes docs first and requires fresh CI and baseline for the next pair", t => {

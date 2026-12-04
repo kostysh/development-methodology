@@ -74,10 +74,11 @@ source ref and head. In the batch, replace `review` with `ref`, `readyEvent`
 and `evidence` (the trusted record's locator). Keep `pr`, `head` and
 `dependencies`. The companion reads the event from GitHub and checks its
 actor against the configured IDs and current repository write permission.
-It also verifies the PR head and the actual source branch. A ready flag
-without a verifiable transition holds the PR. A verified unauthorized
-transition requires a new authorized handoff. Use the independent PASS
-route if the project cannot establish the source of readiness.
+It also verifies the PR head and the actual source branch. When GitHub
+cannot establish the transition or its authority, the batch may use the
+exact independent PASS object instead for that PR. The same dependency
+rules apply. A known unauthorized Ready actor holds the PR even if a PASS
+is present. Obtain an authorized handoff before resubmitting it.
 
 In this mode, get dependencies only from standalone `Depends-On: #N` lines
 in the PR description, with one positive PR number per line. Count repeated

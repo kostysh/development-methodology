@@ -73,12 +73,13 @@ Use the existing test runtime. Do not add a separate harness just for the
 sake of the form of the check. If the existing means are insufficient, name
 the gap and obtain the required decision about the new boundary.
 
-When adding or changing a browser wait, subscribe to the action's causal
-response before taking the action. Wait for its body if the view uses it.
-Before asserting that something is absent, wait for a positive signal from
-the same block produced by the same read. Exercise one controlled delay to
-show that the assertion waits for that signal. A short assertion timeout or
-an unrelated background response does not establish readiness.
+When a new or changed browser wait depends on a response, subscribe before
+the action and wait for its body if the view uses it. Before asserting
+absence, wait for a positive signal from the same block. When a read supplies
+the block, the signal must come from that same read. Exercise one controlled
+delay to show that the assertion waits for the causal signal. A short
+assertion timeout or an unrelated background response does not establish
+readiness.
 
 For example, delay the response for a list of active items. Render a known
 active row from that response before checking that a retired row is absent.

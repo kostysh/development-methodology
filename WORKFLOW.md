@@ -11,6 +11,9 @@ before using its references or applying its instructions.
 When delegating a long subtask or one that would be costly to repeat, include
 the helper's recovery note path in its [delegation package](method/12-agents.md#delegation-package).
 
+For tracked work, reconcile the [tracker state](method/04-task-management.md#state-model)
+at start, return for rework and handoff.
+
 In solo mode, act on the [choices already delegated](method/12-agents.md#team-composition). For choices outside that authority, present the alternatives and consequences and record the owner's reply from the project conversation. Apply the project's existing approval for publication where required. Correct a returned train submission on the editable branch and submit its new revision under the [integration procedure](method/07-integration.md#merge-train).
 
 The scheduled train processes ready submissions at the project cadence. Use
@@ -66,9 +69,7 @@ No stage documents are created.
    Define negative acceptance scenarios for high risk.
    [06](method/06-verification.md#end-to-end-and-negative-acceptance)
 8. **Implementation** in a task worktree, tests, living documentation.
-   Check the [tracker state](method/04-task-management.md#state-model)
-   at start, return for rework and handoff. At step boundaries update the
-   task state. After an interruption
+   At step boundaries update the task state. After an interruption
    [reconcile before resuming](method/12-agents.md#context-recovery).
    [05](method/05-implementation.md), [07](method/07-integration.md#isolation-and-preparation)
 9. **Checks and review**: fast checks, self-check, review by risk subjects,

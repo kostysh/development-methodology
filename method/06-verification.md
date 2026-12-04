@@ -17,7 +17,7 @@ checks are defined by the profile and by the owners of the changed areas.
 5. [Resolve review findings](#closing-review-findings) in one batch. After
    review passes, run the expensive checks once on the same stable candidate.
    With the merge train enabled, keep the per-task gates and run the expensive
-   suite [on its exact combined candidate](#verification-for-a-merge-train).
+   checks applicable to [its exact combined candidate](#verification-for-a-merge-train).
 6. Record the results with revision and locator. A red or unknown mandatory
    result blocks the transition.
 7. For the target environment, reconcile the deployed revision, run the matrix
@@ -73,6 +73,18 @@ Use the existing test runtime. Do not add a separate harness just for the
 sake of the form of the check. If the existing means are insufficient, name
 the gap and obtain the required decision about the new boundary.
 
+When adding or changing a browser wait, subscribe to the action's causal
+response before taking the action. Wait for its body if the view uses it.
+Before asserting that something is absent, wait for a positive signal from
+the same block produced by the same read. Exercise one controlled delay to
+show that the assertion waits for that signal. A short assertion timeout or
+an unrelated background response does not establish readiness.
+
+For example, delay the response for a list of active items. Render a known
+active row from that response before checking that a retired row is absent.
+Return the retired row in a negative probe and confirm that the check fails
+after the list renders. An empty shell would let the early check pass.
+
 ## Protected test baseline
 
 Assign a separate agent to author the tests from the accepted specification
@@ -119,6 +131,16 @@ Permanent CI includes the invariants and behavior that will remain supported.
 If an old state is no longer supported, do not run its one-off acceptance in
 every future release without another reason.
 
+For a sharded suite, compare executed test identities across the shards
+with the trusted test inventory. Require all expected cases and detect
+missing, duplicate and unexpected cases. Apply the project's explicit skip
+and retry rules. Exercise a missing shard and a duplicate result.
+
+Use the cheapest check that covers the claimed boundary. Keep a real
+browser where the claim depends on it. If diagnosis shows that a composite
+test exhausts its deadline, split independent assertions into scenarios
+that keep the guarantees and real boundaries of the original path.
+
 After the last edit, confirm the terminal results of the checks affected by
 that edit. For an unaffected check, name the basis for carrying over the
 earlier result: what changed and why the check does not depend on it. Without
@@ -137,18 +159,31 @@ owner; the executor does not replace a mandatory result with weaker evidence.
 For admission, require passing format, lint, types, build, package tests,
 affected end-to-end scenarios, and the applicable task baseline tests on the
 current PR head. Require clean migration replay when a PR changes migrations.
-Obtain an independent passing verdict for the reviewed base and head. Keep
-the review in the project's trusted review channel or publish it as a status
-through its authorized publisher. The coordinator verifies the source when it
-collects the verdict. The [train](07-integration.md#merge-train) runs the full
-expensive suite from the profile on the combined candidate. Serialize
-checks that share a mutable resource or give them isolated environments.
+By default, obtain an independent passing verdict for the reviewed base
+and head. Keep it in the trusted review channel or use its authorized
+publisher. The coordinator verifies its source. When the owner selects
+[author handoff](07-integration.md#merge-train), the authorized author
+completes the applicable audits and development checks before marking the
+PR ready and saves evidence for the submitted revision. The author reassesses
+its applicability if the affected scope changes.
+
+When the profile scopes CI, select checks from the full contribution to the current
+integration base, including deletions. Repeat the selection on the exact
+combined candidate. Unavailable inputs and unknown scope require the full
+applicable set. Keep mandatory checks such as links or dependency checks
+where required. Serialize checks that share a mutable resource or give
+them isolated environments.
 
 When using existing project CI, verify the run on the combined revision and
 require successful execution of each applicable job and step. After exclusion,
 run the checks on the rebuilt revision. Attribute a failed check only when
 the observed runs identify the failing PR or combination. Missing evidence
 holds the batch. Follow the [candidate CI procedure](../defaults/owner-gh-train.md#process-one-scheduled-run).
+
+For an applicable [protected baseline](../defaults/controls.md#protect-a-test-baseline),
+require separate integrity and behavior results from the approved controller
+for the exact batch base and candidate. The controller revision identifies
+the verifier. The pair identifies what it verified.
 
 For a train with targeted test replay, use the following budget and diagnosis:
 

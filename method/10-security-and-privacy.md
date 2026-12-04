@@ -36,6 +36,8 @@ tokens, OTPs, cookies, private keys, full emails, raw payloads, or unnecessary
 personal snapshots. Error messages and telemetry contain safe codes, bounded
 outcomes, and minimal references. Forbidden-data checks must check the actual
 outputs if the change could expose data.
+Apply the [failed-attempt probe](../defaults/controls.md#verify-browser-diagnostic-export)
+when recording or exporting browser diagnostics changes.
 
 A secret inventory confirms that a name exists, not that the value is
 correct. Credentials are limited to an environment, a recipient, and an

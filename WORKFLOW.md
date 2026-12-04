@@ -16,7 +16,8 @@ In solo mode, act on the [choices already delegated](method/12-agents.md#team-co
 The scheduled train processes ready submissions at the project cadence. Use
 the [owner's GitHub CLI](defaults/owner-gh-train.md) or the
 [App writer](defaults/merge-train.md#schedule-with-codex). Skip a slot while a
-pass is active. Verify the exact combined commit before updating the target
+pass is active. Use the approved admission rule and verify the applicable
+checks on the exact combined commit before updating the target
 branch. A pending owner decision holds the affected PR and its dependants.
 With the App writer on a private Free repository, an unexpected integration
 commit holds the run. The owner pauses the schedule while investigating.
@@ -38,7 +39,7 @@ The [run report](defaults/merge-train.md#run-report) lists the outcome.
    [13](method/13-artifacts-and-communication.md#living-documentation)
 7. Commit and integrate through the [profile's route](method/07-integration.md#integration-queue).
 8. Give the operator the [checkpoint report](templates/checkpoint-report.md).
-   Update the local [task state](templates/task-state.md) for agent recovery.
+   Reconcile any tracked task and update the local [task state](templates/task-state.md).
 
 No stage documents are created.
 
@@ -65,7 +66,9 @@ No stage documents are created.
    Define negative acceptance scenarios for high risk.
    [06](method/06-verification.md#end-to-end-and-negative-acceptance)
 8. **Implementation** in a task worktree, tests, living documentation.
-   At step boundaries update the task state. After an interruption
+   Check the [tracker state](method/04-task-management.md#state-model)
+   at start, return for rework and handoff. At step boundaries update the
+   task state. After an interruption
    [reconcile before resuming](method/12-agents.md#context-recovery).
    [05](method/05-implementation.md), [07](method/07-integration.md#isolation-and-preparation)
 9. **Checks and review**: fast checks, self-check, review by risk subjects,
@@ -77,7 +80,8 @@ No stage documents are created.
 11. **Acceptance** in the target environment, if it is part of the task.
     [06](method/06-verification.md#target-environment-acceptance), [08](method/08-environments-and-operations.md)
 12. **Closure**: reconciliation of tasks and dependencies, a validation record
-    if needed, archiving the completed plan, updating the module index.
+    if needed, archiving the completed plan, updating the module index. Name
+    the recipient and trigger for any reconciliation deferred past handoff.
     [04](method/04-task-management.md#closure-reconciliation),
     [13](method/13-artifacts-and-communication.md#statuses-and-acceptance)
 

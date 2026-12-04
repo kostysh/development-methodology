@@ -79,6 +79,13 @@ prescribed outcome. Retry is limited to the accepted class of errors and the
 number of attempts; a successful outcome without checking the attempt count
 may hide a retry storm.
 
+For a changed protected read whose work depends on data volume or
+distribution, use representative synthetic data and the operational role.
+On the same fixture, verify the access boundary and compare a measure of
+query work before and after the change, such as rows examined. Use the
+existing verification route and show that the probe distinguishes the two
+paths while preserving the allow and deny outcomes.
+
 For a cross-layer claim, trace input → normalization → persistence → public
 projection → consumer → authoritative reload. A standalone mapper or a
 prepared middle of the chain does not prove a round trip.

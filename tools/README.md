@@ -5,6 +5,8 @@ This private npm package contains executable checks for use with the
 uses the lockfile for dependency resolution. The supported runtime is Node.js
 24.12 or later in the 24.x series. The automated package and installed-command
 checks run on Linux.
+The repository's container integration tests use Docker and the installed
+Node.js runtime.
 
 ## Check Markdown links and anchors
 

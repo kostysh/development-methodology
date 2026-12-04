@@ -58,9 +58,9 @@ From the primary checkout, use an operator shell with Node.js 24.12–24.x on Li
 
 The printed installation directory contains `guide/` and `tools/node_modules/.bin/`. Use the absolute bin path in the launch environment of the selected clients and trusted runners. If another OS account runs a client, select a release location readable by its existing group. Record the version and verified source commit in the project profile. A failed stage leaves the active configuration intact. Review a leftover `.stage-*` directory before discarding it.
 
-GitHub CLI needs a writable cache to verify the attestation. In a shell
-with a read-only home, set `XDG_CACHE_HOME` to an operator-owned writable
-directory before running the installer.
+In a shell with a read-only home, set `XDG_CACHE_HOME` for GitHub CLI and
+`npm_config_cache` for npm to operator-owned writable directories before
+running the installer.
 
 Fill in the project-owned copy of the [profile](PROJECT-PROFILE.md). Name the owner and basis for each material choice. Verify the project's real commands and record any missing check.
 

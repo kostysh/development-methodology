@@ -113,19 +113,17 @@ as related or unrelated. An unrelated, properly recorded blocker does not
 prevent the current completion; a lost owner or false readiness requires
 correction.
 
-First perform the exact permitted set of changes to the issue, parent,
-statuses, and links. After the last external mutation, re-read them together:
-final states, dependency types, evidence, and the next step must be
-consistent. Fixing a discrepancy requires a new final read. Do not present a
-successful command or an old snapshot as a completed reconciliation.
-
 After acceptance and any required integration, the person responsible for
-closure corrects the final issue and board states when needed. Record their
-readback with the acceptance evidence in the same closure record. If the
-assignment ends earlier, record the remaining action, the event that will
-trigger it, and the agreed recipient. Refer an unassigned handoff to the
-area owner and complete the [future-owner handoff](#typed-dependencies)
-before closing the obligation.
+closure makes the permitted corrections to the issue, parent, board states
+and links. After the last external mutation, re-read the final states,
+dependency types, evidence and next step together. Correct discrepancies
+and repeat the read. Keep it with the acceptance evidence in the same
+closure record.
+
+If the assignment ends earlier, record the remaining action, its trigger and
+the agreed recipient. Refer an unassigned handoff to the area owner and
+complete the [future-owner handoff](#typed-dependencies) before closing the
+obligation.
 
 If the last child is closed, separately check the parent and its own
 acceptance. Do not close it automatically by the number of children.

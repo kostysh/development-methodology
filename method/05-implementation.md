@@ -50,9 +50,10 @@ framework, or number of layers.
   check their own invariants. Success of one layer does not prove the
   protection of the others.
 - Runtime configuration is checked before dependent services are created.
-  For a new policy setting, document its unit, scope and default. Keep the
-  schema, safe example and preflight consistent and test that overriding the
-  setting changes the operation it governs.
+  A new parameter is reflected consistently in the schema, a safe example,
+  deploy/preflight, documentation, and tests. For a policy setting, document
+  its unit, scope and default and test that an override changes the operation
+  it governs.
 - An async side effect is bound to the lifecycle of the execution environment,
   has a wait limit and an error behavior; an unfinished promise does not mean
   delivery.

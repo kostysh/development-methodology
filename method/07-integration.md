@@ -115,12 +115,10 @@ base, PR head, and applicable gates before integrating.
 1. **Admit.** The train owns the queue. If the project uses a queue label, the train manages it. Require
    [per-task verification](06-verification.md#verification-for-a-merge-train),
    including the independent audit verdict on the current PR base and head
-   by default. For ordinary PRs to the primary branch, the profile owner can
-   instead accept handoff by an authorized author who completed verification.
-   Check the source of the readiness transition at admission. Use the
-   independent verdict route when the project cannot establish trusted
-   handoff. Check that the PR integrates without conflicts and pin admission
-   to the submitted head and source ref.
+   by default. For ordinary PRs to the primary branch, the profile can use
+   Ready admission. The author finishes the applicable checks before marking
+   the PR ready. The train selects open, non-draft PRs from the same repository.
+   Check for conflicts and verify the submitted head and source ref.
    Use immutable submission refs when the host enforces them. Otherwise
    check the ref against the reviewed commit again before publication and
    read back the PR after publication. A changed head requires fresh evidence.

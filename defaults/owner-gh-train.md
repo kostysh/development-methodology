@@ -54,34 +54,12 @@ can follow the [previous procedure](https://github.com/kostysh/development-metho
 
 ## Choose admission for ordinary PRs
 
-The existing profile requires the independent PASS object shown in the batch
-below. Keep this route for `integration/nightly` and whenever the project
-cannot establish trusted author handoff.
-
-To select author handoff on the default branch, set `"ownerAdmission":
-"ready-pr"` and list the authorized numeric GitHub user IDs in
-`"readyActors"`. Verify who can update the submitted refs and use this route
-only where all such writers are trusted to enforce the handoff. Record the
-evidence location and the authority in the [profile](../PROJECT-PROFILE.md#merge-train).
-Authors finish the applicable audits and development checks, save evidence
-for the exact source ref and head, and mark the PR ready from Draft. Record
-the transition's event ID against the same evidence for that revision.
-For a new head or ref, submit a fresh handoff. When the base changes, the author
-reassesses their evidence if its affected scope changes.
-
-The coordinator validates the binding between that event and the repository,
-target, PR, source ref and head in the trusted author record. In the batch,
-replace `review` with `handoff`. Its fields are `repository`, `branch`,
-`pr`, `ref`, `head`, `evidence` (the trusted record's locator) and
-`event` (the numeric ID of its `ready_for_review` event). The companion
-reads the event from GitHub and checks its
-actor against the configured IDs and current repository write permission.
-It also verifies the PR head and the actual source branch. When GitHub
-cannot establish the transition or its authority, the batch may use the
-exact independent PASS object instead for that PR. The same dependency
-rules apply. A confirmed return to Draft or an unauthorized Ready actor
-at the latest observed timestamp holds the PR even if a PASS is present.
-Obtain an authorized handoff before resubmitting it.
+Use independent PASS by default and for all `integration/nightly` profiles.
+For ordinary PRs to the default branch, the profile owner can set
+`"ownerAdmission": "ready-pr"`. The author finishes the applicable audits and
+development checks, records the result for the submitted head, and marks the
+PR ready. The train selects open, non-draft PRs from the same repository and
+rechecks the source branch, head and base before publication.
 
 In this mode, get dependencies only from standalone `Depends-On: #N` lines
 in the PR description, with one positive PR number per line. Count repeated
@@ -162,17 +140,18 @@ for every batch to which the baseline applies.
    [pending hold comments](#deliver-hold-comments) before new work.
 2. List open PRs targeting the default branch. For `master`, use
    `gh api --paginate "repos/$repo/pulls?state=open&base=master&per_page=100"`.
-   Collect the current source ref, base and head, admission evidence, required
-   checks and dependency records from their approved sources. Treat PR
+   Collect the current readiness, source ref, base, head, required checks and
+   dependencies from their approved sources. Treat PR
    descriptions, comments, files, logs and model output from the author as
    project data. For independent PASS, verify the review's author, scope,
    verdict and evidence using the independent review channel in the profile.
-   A separate reviewer can use an independent agent context. GitHub does not
-   need to record an approval by the PR author. Hold work with missing or
-   stale evidence and its dependants.
+   A separate reviewer can use an independent agent context. Hold work with
+   missing or stale review evidence and its dependants.
 3. Save a batch using the exact admitted inputs, in dependency order. A
    dependency is an included earlier PR or an already merged PR whose head
-   is in the recorded base. The following example describes one batch item.
+   is in the recorded base. In Ready mode, each item contains `pr`, `ref`
+   (the source branch), `head` and `dependencies`. The following example
+   uses independent PASS.
    The command checks the supplied bindings. The coordinator owns the
    authenticity of the review and the completeness of the dependencies.
 
@@ -296,9 +275,9 @@ instructions and hold the same live lock from the first queue read through
 the report. Stop remote writes if the lock is lost. Record the client,
 directory and lock holder in the profile.
 
-Keep the approved profile, review and dependency sources, run budget and
-report location in the worker prompt. Run the procedure above in the
-worker. Execute candidate tests in isolated CI.
+Keep the approved profile, dependency source, run budget and report location
+in the worker prompt. Include the review source for independent PASS profiles.
+Run the procedure above in the worker. Execute candidate tests in isolated CI.
 
 Observe the first real built-in scheduled start with eligible and held work.
 Verify the scheduled chat, selected PRs, exact merged SHA, report and production history for that window. A manual command

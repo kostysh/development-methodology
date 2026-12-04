@@ -162,11 +162,11 @@ affected end-to-end scenarios, and the applicable task baseline tests on the
 current PR head. Require clean migration replay when a PR changes migrations.
 By default, obtain an independent passing verdict for the reviewed base
 and head. Keep it in the trusted review channel or use its authorized
-publisher. The coordinator verifies its source. When the owner selects
-[author handoff](07-integration.md#merge-train), the authorized author
-completes the applicable audits and development checks before marking the
-PR ready and saves evidence for the submitted revision. The author reassesses
-its applicability if the affected scope changes.
+publisher. The coordinator verifies its source. In
+[Ready admission](07-integration.md#merge-train), the author completes the
+applicable audits and development checks and records the result for the
+submitted head before marking the PR ready. Reassess the checks if a change
+to the base affects their scope.
 
 When the profile scopes CI, select checks from the full contribution to the current
 integration base, including deletions. Repeat the selection on the exact

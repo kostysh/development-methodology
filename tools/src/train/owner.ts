@@ -16,17 +16,16 @@ import { authorityLock, save } from "./state.js";
 type Profile = {
   repository: string; branch: string; ownerLogin: string; controlBase: string; defaultControlBase: string;
   protectedPaths: string[]; checks: Gate[]; workflows: OwnerWorkflow[];
-  ownerAdmission?: "ready-pr"; readyActors?: number[];
+  ownerAdmission?: "ready-pr";
   documentationPaths?: string[];
   baseline?: { controller: string; receipt: string };
   notifyHolds?: boolean;
 };
-type SubmissionEvidence = {
+type Review = {
   repository: string; branch: string; pr: number; head: string; ref: string; evidence: string;
+  base: string; verdict: string; reviewer: string;
 };
-type Review = SubmissionEvidence & { base: string; verdict: string; reviewer: string };
-type Handoff = SubmissionEvidence & { event: number };
-type Item = { pr: number; head: string; ref: string; review?: Review; handoff?: Handoff; dependencies: number[] };
+type Item = { pr: number; head: string; ref: string; review?: Review; dependencies: number[] };
 type Batch = { base: string; pulls: Item[] };
 type Operation = "owner-prepare" | "owner-check" | "owner-publish";
 
@@ -58,9 +57,8 @@ function profile(path: string): Profile {
   need(c && typeof c.repository === "string" && /^[A-Za-z0-9-]+\/[A-Za-z0-9_-][A-Za-z0-9._-]*$/.test(c.repository) &&
     typeof c.ownerLogin === "string" && /^[A-Za-z0-9-]+$/.test(c.ownerLogin) && line(c.branch),
     "Specify a github.com owner login, repository and target branch");
-  need(c.ownerAdmission === undefined || (c.ownerAdmission === "ready-pr" && c.branch !== "integration/nightly" &&
-    Array.isArray(c.readyActors) && c.readyActors.length && c.readyActors.every(positive)),
-    "Ready admission requires the default branch and authorized GitHub actor IDs");
+  need(c.ownerAdmission === undefined || (c.ownerAdmission === "ready-pr" && c.branch !== "integration/nightly"),
+    "Ready admission requires the default branch");
   if (c.documentationPaths !== undefined) documentationPaths(c.documentationPaths);
   if (c.baseline !== undefined) {
     need(c.baseline && line(c.baseline.receipt), "Specify the private baseline receipt path");
@@ -101,20 +99,16 @@ function batch(path: string, c: Profile): Batch {
     oid(p.head);
     need(positive(p.pr) && Array.isArray(p.dependencies) && p.dependencies.every(positive) &&
       !p.dependencies.includes(p.pr), "Invalid PR or dependencies");
-    const authorHandoff = c.ownerAdmission === "ready-pr" && p.review === undefined;
-    const evidence = authorHandoff ? p.handoff : p.review;
-    const bound = evidence && evidence.repository === c.repository && evidence.branch === c.branch &&
-      evidence.pr === p.pr && evidence.head === p.head && line(evidence.ref) && line(evidence.evidence);
-    if (authorHandoff) {
-      need(bound && positive(p.handoff?.event), "Missing author evidence binding the Ready event, head and ref for #" + p.pr);
-    } else {
-      need(bound && p.review?.base === b.base && p.review.verdict === "PASS" && line(p.review.reviewer),
-        "Missing independent PASS for exact repository, target, base, PR, source ref and head: #" + p.pr);
+    if (c.ownerAdmission === "ready-pr") {
+      need(line(p.ref) && p.review === undefined, "Expected source ref for ready PR #" + p.pr);
+      need(new Set(p.dependencies).size === p.dependencies.length, "Use unique dependencies for ready PR #" + p.pr);
+      continue;
     }
-    if (c.ownerAdmission === "ready-pr")
-      need((authorHandoff || p.handoff === undefined) && new Set(p.dependencies).size === p.dependencies.length,
-        "Use one admission record and unique dependencies for PR #" + p.pr);
-    p.ref = evidence!.ref;
+    const v = p.review;
+    need(v && v.repository === c.repository && v.branch === c.branch && v.base === b.base &&
+      v.pr === p.pr && v.head === p.head && line(v.ref) && v.verdict === "PASS" && line(v.reviewer) && line(v.evidence),
+      "Missing independent PASS for exact repository, target, base, PR, source ref and head: #" + p.pr);
+    p.ref = v.ref;
   }
   return b;
 }
@@ -152,40 +146,6 @@ class OwnerReader extends GitHub {
       "Declared dependencies changed on #" + item.pr);
     return this.pull(raw);
   }
-  verifyReady(item: Item, actors: number[]) {
-    type Event = { id: number; event: string; created_at: string; actor: { id: number; login: string } | null };
-    let latest: Event[] = [];
-    try {
-      const observed = this.pages<Event>(this.repo("issues/" + item.pr + "/timeline"))
-        .filter(row => row.event === "ready_for_review" || row.event === "convert_to_draft")
-        .map(row => ({ row, time: Date.parse(row.created_at) }));
-      observed.sort((a, b) => b.time - a.time);
-      if (observed.every(row => Number.isFinite(row.time))) {
-        const time = observed[0]?.time;
-        latest = observed.filter(row => row.time === time).map(row => row.row);
-      }
-    } catch { /* An unreadable timeline can use exact independent PASS. */ }
-    need(latest.every(event => event.event !== "convert_to_draft"), "PR returned to Draft: #" + item.pr);
-    need(latest.every(event => !positive(event.actor?.id) || actors.includes(event.actor.id)),
-      "Unauthorized GitHub Ready actor for #" + item.pr);
-    const event = latest.length === 1 ? latest[0] : undefined;
-    const actor = event?.actor;
-    if (!actor || !positive(actor.id) || typeof actor.login !== "string" || !/^[A-Za-z0-9-]+$/.test(actor.login)) {
-      need(item.review, "Missing or changed GitHub Ready transition for #" + item.pr);
-      return;
-    }
-    let grant;
-    try {
-      grant = this.api<{ permission: string; user?: { id: number } }>(
-        this.repo("collaborators/" + actor.login + "/permission"));
-    } catch {
-      need(item.review, "Cannot verify GitHub Ready actor authority for #" + item.pr);
-      return;
-    }
-    need(grant.user?.id === actor.id && ["write", "admin"].includes(grant.permission),
-      "GitHub Ready actor lacks repository write authority for #" + item.pr);
-    need(item.review || event?.id === item.handoff?.event, "Missing or changed GitHub Ready transition for #" + item.pr);
-  }
   postHold(pr: number, body: string, authorityFd: number) {
     command("gh", ["api", "--hostname", "github.com", "-X", "POST", this.repo("issues/" + pr + "/comments"), "--input", "-"],
       { cwd: this.directory, deadline: this.deadline, env: ghSession(), authorityFd, input: JSON.stringify({ body }) });
@@ -216,7 +176,6 @@ function admit(gh: OwnerReader, o: OwnerObjects, c: Profile, b: Batch, checks: G
     need(gh.eligible(p) && p.draft === false && p.number === item.pr && p.head === item.head && p.ref === item.ref &&
       p.baseSha === b.base && !p.ref.startsWith("methodology-candidates/"), "PR eligibility or reviewed revision changed: #" + item.pr);
     if (c.ownerAdmission === "ready-pr") {
-      gh.verifyReady(item, c.readyActors!);
       need(o.fetch("refs/pull/" + item.pr + "/head") === item.head &&
         o.fetch("refs/heads/" + item.ref) === item.head, "PR source or head moved: #" + item.pr);
     }

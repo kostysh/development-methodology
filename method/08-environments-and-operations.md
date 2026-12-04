@@ -66,7 +66,7 @@ deliberate concurrency test inside the same test run. The
 verify the selected mechanism.
 
 For automatic CI runner selection, confirm separate write authority. The
-profile names the usage source and units, runner choices, and isolation
+profile names the trusted usage source and units, runner choices, and isolation
 and cleanup checks. Verify
 the selected assignment by readback before admission. An unknown input
 or unconfirmed assignment holds the dependent candidate.

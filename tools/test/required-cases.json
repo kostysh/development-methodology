@@ -132,6 +132,7 @@
     "owner train merges default-branch PRs after an ordinary advance without repinning workflows",
     "owner Ready admission checks the provider actor and rechecks mutable submission inputs before writing",
     "owner Ready batches hold conflicts and invalid predecessors and preserve independent PRs",
+    "owner Ready profile accepts exact independent PASS for an unobservable transition and holds a known unauthorized actor",
     "owner scopes the combined candidate, finishes docs first and requires fresh CI and baseline for the next pair",
     "owner scope compares real contribution trees after merge and rebase, including deletions and unknown paths",
     "owner hold delivery resumes a pending decision and deduplicates a lost POST response"

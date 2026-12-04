@@ -10,7 +10,7 @@ duty to read the sources and verify the work.
 1. Read the assignment, the accepted contract, and the affected code; make
    sure the inputs are ready.
 2. Choose the most direct path with existing means.
-3. Name the affected contracts and their consumers.
+3. Name the affected contracts, projections and their consumers.
 4. For a new dependency, first obtain a decision, then change the manifest.
 5. Change only what is related to the assignment; record neighboring defects
    separately.
@@ -51,7 +51,9 @@ framework, or number of layers.
   protection of the others.
 - Runtime configuration is checked before dependent services are created.
   A new parameter is reflected consistently in the schema, a safe example,
-  deploy/preflight, documentation, and tests.
+  deploy/preflight, documentation, and tests. For a policy setting, document
+  its unit, scope and default and test that an override changes the operation
+  it governs.
 - An async side effect is bound to the lifecycle of the execution environment,
   has a wait limit and an error behavior; an unfinished promise does not mean
   delivery.
@@ -71,6 +73,13 @@ For an update, list the editable, immutable, system, and separately managed
 fields. Define the difference between a missing value, `null`, an empty patch,
 and an explicit command. UI and API must use one accepted meaning; a silent
 no-op must not look like a completed change unless the contract allows it.
+
+For a changed command, name every affected existing projection and the
+changes to its fields and any existing freshness signals. For applicable
+contracts, check that an exact retry leaves the resulting state unchanged,
+a failed transactional write rolls back its changes, and a late older
+response preserves newer client state. Use the existing checks at those
+boundaries and demonstrate that they detect the previous behavior.
 
 Names of files, functions, and commands explain their purpose without the
 tracker. Task numbers live in commits/issues/evidence and do not replace the
@@ -104,6 +113,10 @@ is not suppressed for the sake of a green result; an exception has an exact
 basis, owner, boundary, and deadline. An updated version does not count as a
 fix without verifying the affected path. Do not mix unrelated security updates
 into the current scope.
+
+Treat a confirmed primary advisory for an affected installed dependency as
+an open finding even when an aggregate scan passes. After a one-time
+exception, verify that the effective policy has returned to its normal rule.
 
 ## Exact and monetary calculations — if applicable
 

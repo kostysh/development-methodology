@@ -132,9 +132,9 @@
     "owner train merges default-branch PRs after an ordinary advance without repinning workflows"
   ],
   "owner-train-admission.test.ts": [
-    "owner Ready admission checks the provider actor and rechecks mutable submission inputs before writing",
+    "owner Ready admission uses current PR metadata and rechecks mutable inputs before writing",
     "owner Ready batches hold conflicts and invalid predecessors and preserve independent PRs",
-    "owner Ready profile accepts exact independent PASS for an unobservable transition and holds a known unauthorized actor"
+    "owner Ready is opt-in and legacy profiles still require independent PASS"
   ],
   "owner-train-operations.test.ts": [
     "owner scopes the combined candidate, finishes docs first and requires fresh CI and baseline for the next pair",

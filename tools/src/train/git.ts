@@ -30,9 +30,14 @@ export class Objects {
   base() { return this.fetch("refs/heads/" + this.branch); }
   merge(base: string, head: string): string | null {
     if (this.git(["merge-base", "--is-ancestor", oid(head), oid(base)], [0, 1]).code === 0) return base;
-    const r = this.git(["merge-tree", "--write-tree", oid(base), oid(head)], [0, 1]);
-    if (r.code === 1) return null;
-    return oid(this.git(["commit-tree", oid(r.out), "-p", base, "-p", head, "-m", "Integrate reviewed candidate"]).out);
+    const tree = this.mergeTree(base, head);
+    if (tree === null) return null;
+    return oid(this.git(["commit-tree", tree, "-p", base, "-p", head, "-m", "Integrate reviewed candidate"]).out);
+  }
+  mergeTree(base: string, head: string): string | null {
+    const r = this.git(["-c", "core.attributesFile=/dev/null", "merge-tree", "--write-tree", oid(base), oid(head)],
+      [0, 1], { GIT_ATTR_NOSYSTEM: "1" });
+    return r.code === 1 ? null : oid(r.out);
   }
   paths(base: string, head: string) {
     return this.git(["diff", "--name-only", "--no-renames", "-z", oid(base) + "..." + oid(head)]).out.split("\0").filter(Boolean);

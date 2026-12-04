@@ -131,6 +131,16 @@
     "owner train holds unsafe or changed admission before publication",
     "owner train merges default-branch PRs after an ordinary advance without repinning workflows"
   ],
+  "owner-train-admission.test.ts": [
+    "owner Ready admission checks the provider actor and rechecks mutable submission inputs before writing",
+    "owner Ready batches hold conflicts and invalid predecessors and preserve independent PRs",
+    "owner Ready profile accepts exact independent PASS for an unobservable transition and holds a known unauthorized actor"
+  ],
+  "owner-train-operations.test.ts": [
+    "owner scopes the combined candidate, finishes docs first and requires fresh CI and baseline for the next pair",
+    "owner scope compares real contribution trees after merge and rebase, including deletions and unknown paths",
+    "owner hold delivery resumes a pending decision and deduplicates a lost POST response"
+  ],
   "recovery-contract.test.ts": [
     "the public recovery entry point reports its version and rejects invalid invocations",
     "the writer preserves private UTF-8 bytes, exact LF and CRLF bounds, refs and index",

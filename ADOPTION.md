@@ -19,7 +19,19 @@ conflicts. Keep its current owners. Do not replace the existing `AGENTS.md`,
 
 ## 2. Place and configure
 
-From the primary checkout, use an operator shell with Node.js 24.12–24.x on Linux, npm, Git, GitHub CLI (including `gh attestation verify`) and GNU coreutils. Choose a durable `METHODOLOGY_RELEASES` path outside agent-writable roots or use the project-specific default below. The installer places the [5.4.1 release](https://github.com/kostysh/development-methodology/releases/tag/methodology-v5.4.1) in a fresh version directory. Use your existing project instructions and filled profile in their current locations. For a first installation, copy the blank profile to a new project-owned file outside the release directory.
+Record the active guide location and the adoption decision in the project
+profile. Projects can maintain their own guide and adopt selected changes.
+Recording an upstream guide version is optional.
+
+To install the released guide or companion, use an operator shell in the
+primary checkout with Node.js 24.12–24.x on Linux, npm, Git, GitHub CLI
+(including `gh attestation verify`) and GNU coreutils. Choose a durable
+`METHODOLOGY_RELEASES` path outside agent-writable roots or use the default
+below. The installer places the
+[5.5.0 release](https://github.com/kostysh/development-methodology/releases/tag/methodology-v5.5.0)
+in a fresh version directory. Use the existing project instructions and
+filled profile in their current locations. For a first installation, copy
+the blank profile to a project-owned file outside the release directory.
 
 ```sh
 (
@@ -27,7 +39,7 @@ From the primary checkout, use an operator shell with Node.js 24.12–24.x on Li
   project=$(git rev-parse --show-toplevel)
   root=${METHODOLOGY_RELEASES:-"${XDG_DATA_HOME:-$HOME/.local/share}/development-methodology/$(basename "$project")/releases"}
   case "$root" in /*) ;; *) echo "Choose an absolute release path" >&2; exit 1 ;; esac
-  version=5.4.1
+  version=5.5.0
   tag="methodology-v$version"
   repo=kostysh/development-methodology
   dest="$root/$version"
@@ -56,11 +68,11 @@ From the primary checkout, use an operator shell with Node.js 24.12–24.x on Li
 )
 ```
 
-The printed installation directory contains `guide/` and `tools/node_modules/.bin/`. Use the absolute bin path in the launch environment of the selected clients and trusted runners. If another OS account runs a client, select a release location readable by its existing group. Record the version and verified source commit in the project profile. A failed stage leaves the active configuration intact. Review a leftover `.stage-*` directory before discarding it.
+The printed installation directory contains `guide/` and `tools/node_modules/.bin/`. Use the absolute bin path in the launch environment of the selected clients and trusted runners. If another OS account runs a client, select a release location readable by its existing group. The download directory retains the verified checksums and source commit for this installation. A failed stage leaves the active configuration intact. Review a leftover `.stage-*` directory before discarding it.
 
-GitHub CLI needs a writable cache to verify the attestation. In a shell
-with a read-only home, set `XDG_CACHE_HOME` to an operator-owned writable
-directory before running the installer.
+In a shell with a read-only home, set `XDG_CACHE_HOME` for GitHub CLI and
+`npm_config_cache` for npm to operator-owned writable directories before
+running the installer.
 
 Fill in the project-owned copy of the [profile](PROJECT-PROFILE.md). Name the owner and basis for each material choice. Verify the project's real commands and record any missing check.
 
@@ -129,6 +141,9 @@ adjust its links to the guide from the profile's actual location.
 
 Choose how collaborators will reach the guide:
 
+- **Project-maintained guide.** Set `{{METHOD_PATH}}` to the guide's location
+  relative to each entry point. Keep the project's established location when
+  applying selected changes.
 - **Pinned links.** Set `{{METHOD_PATH}}` to
   `https://github.com/kostysh/development-methodology/blob/<release-tag>`
   using the exact installed tag. This requires network access to follow the
@@ -303,7 +318,7 @@ Keep the checkpoint report in the task or PR for its reader.
 Choose the writer before commissioning the train. For an owner-operated desktop,
 follow [Run the train with the owner’s GitHub CLI](defaults/owner-gh-train.md).
 Use the project cadence and full-run lock in that guide. Observe an ordinary
-scheduled start with independent review, candidate CI and a run report. Record
+scheduled start with the selected admission rule, candidate CI and a run report. Record
 the integrated revision and the production references checked in that window.
 
 For the App writer, select the integration branch and its [writer policy](defaults/merge-train.md#choose-the-branch-policy).
@@ -334,8 +349,8 @@ in the profile. [Verify the scheduled start](defaults/merge-train.md#verify-the-
 - [ ] The root `AGENTS.md`, `CONTRIBUTING.md`, and, if needed, `PLANS.md`
       link to the methodology; no `{{...}}` remain in them.
 - [ ] Local links and anchors from entry points work, including the link to
-      the project-owned profile. Guide links work from the shared offline copy
-      or have been opened and verified at the pinned release tag.
+      the project-owned profile. Open the guide links in the chosen source
+      and verify their destinations and anchors.
 - [ ] The trial task and negative case are complete. The profile identifies
       the historical baseline or first observation and its evidence limits.
 - [ ] An owner for maintaining the methodology and the next review event are assigned.
@@ -356,27 +371,36 @@ checks. The measurement method is in the
 
 ## Updating the methodology
 
-Read the [changelog](CHANGELOG.md). Install the new version alongside the old
-one using [step 2](#2-place-and-configure). The installation stages the guide
-and tools. The project's current instructions still apply. Compare the new
-guide and blank profile with your previous release, then merge applicable
-fields into your existing filled profile and retain project-specific chapters
-and entry points. For example, run `diff -ru -- "$old_release/guide" "$new_release/guide"`
-with the two recorded paths. Exit 1 reports differences. If this project delegates
-complex work, check the coordination entry in the [skill set](defaults/skills.md#sets)
+Read the [changelog](CHANGELOG.md) and review which changes apply to the
+project. For a project-maintained guide, apply the selected changes in place
+and keep its entry points.
+
+When updating a released installation, install it alongside the old one
+using [step 2](#2-place-and-configure). Compare the new guide and blank
+profile with the sources you use. For two release directories, run
+`diff -ru -- "$old_release/guide" "$new_release/guide"` with the recorded
+paths. Exit 1 reports differences.
+
+Merge applicable fields into the existing filled profile. If this project
+delegates complex work, check the coordination entry in the [skill set](defaults/skills.md#sets)
 and apply [step 3](#3-install-skills) to that skill.
 
-Once the new installation passes the selected project checks, activate the
-version. Update the existing guide links in the active root instructions
-(including a root override, if present) and the project profile. Use the
-verified release tag or its versioned offline copy. Follow the links from
-the root to the work routes and the delegation chapter, and check that they
-open the new version. Preserve project-owned instructions and profile values.
+After the selected checks pass, activate the updated guide. Review the
+guide links in the active root instructions (including a root override, if
+present) and the project profile. If the guide moved, update those links
+to its confirmed location. Follow the links from the root to the work
+routes and the delegation chapter. Keep the project's instructions and
+filled profile.
 
 Apply the [skill loading rule](#activate-the-skill-loading-rule) in the active
 root instructions. Review any instruction changes and keep their diff with
-the prior paths and profile for rollback. Switch the client and runner paths
-to the verified installation.
+the prior paths and profile for rollback. If updating the companion, switch
+the client and runner paths to the verified installation.
+
+Existing owner-train profiles continue to use independent PASS. To activate
+an optional train setting, update the project-owned profile and exercise its
+commissioning cases before resuming the schedule. Keep the prior profile,
+guide, tools and launch settings together for rollback.
 
 ### Roll back a release
 

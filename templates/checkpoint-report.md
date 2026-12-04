@@ -29,7 +29,7 @@ conclusions.
 - Joint readback after it: issue/parent, tracker, dependencies, evidence, and
   the next owner: `{{JOINT_READBACK}}`.
 - Commit/PR/remote/deployed revision, where applicable: `{{FINAL_REVISION}}`.
-- Unclosed obligations and the evidence-return route: `{{REMAINDER}}`.
+- Unclosed obligations, agreed recipient, resumption trigger and evidence-return route: `{{REMAINDER}}`.
 
 For a hard stop, end with these explicit lines:
 

@@ -16,7 +16,7 @@ reason; `unknown` blocks only the actions that depend on the missing decision.
 | Accepted sources, priorities, and procedure for changing the baseline | Not set |
 | Languages of communication, project prose, UI, API text, emails | Not set |
 | Original language of quotes and immutable technical identifiers | Preserved |
-| Methodology version, adoption decision, date, and owner | Not set |
+| Active methodology guide, adoption decision, date, and owner | Not set |
 
 ## Authority and stops
 
@@ -58,6 +58,7 @@ Use the [GitHub default](defaults/merge-train.md) when it fits the project.
 | Exact revision submission branch pattern, task keys, dependencies and retention of closed refs | Not set |
 | Expected PR author ID if restricted, independent reviewer, App bot user ID or human review publisher | Not set |
 | Independent review channel and source of dependency records used by the scheduled agent | Not set |
+| Owner-session admission. Keep independent PASS by default. If selecting [author handoff](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs), record the authorized Ready actors, trusted source-ref writers, author evidence location and dependency protocol. | Independent PASS |
 | Trusted check publishers, approved control revisions for integration and default branches, candidate workflow IDs, Git blobs, required jobs and steps | Not set |
 | Owner-session login, private operator directory, protected paths, authorized test deployment trigger and production isolation evidence, if selected | Not set |
 | Trusted train package and version, runner, lock and status sources | Not set |
@@ -67,7 +68,9 @@ Use the [GitHub default](defaults/merge-train.md) when it fits the project.
 | Maximum run duration and how the trusted runner renews its access | Not set |
 | PR limit `N`, migration PR limit, and full-suite run budget | Not set |
 | Recurrence window `M` in days | Not set |
-| Paths eligible for the documentation-only route | Not set |
+| Paths eligible for the documentation-only route. For [owner candidate scope](defaults/owner-gh-train.md#select-checks-from-the-contribution), record the approved path policy, unconditional and scope-specific jobs, and whether a joint batch is allowed. | Not set |
+| Applicable [protected baseline controller and pair readback](defaults/owner-gh-train.md#require-protected-baseline-results) | Not set |
+| Authorized [hold channel](defaults/owner-gh-train.md#deliver-hold-comments), writer and retained decision record | Run report |
 | Commissioning evidence, dry-run evidence where supported, metrics source and report location | Not set |
 
 ## Documentation and artifacts

@@ -162,12 +162,14 @@ class OwnerReader extends GitHub {
       if (observed.every(row => Number.isFinite(row.time)) && observed[0]?.time !== observed[1]?.time)
         event = observed[0]?.row;
     } catch { /* An unreadable timeline can use exact independent PASS. */ }
+    need(event?.event !== "convert_to_draft", "PR returned to Draft: #" + item.pr);
     const actor = event?.event === "ready_for_review" ? event.actor : undefined;
+    if (actor && positive(actor.id))
+      need(actors.includes(actor.id), "Unauthorized GitHub Ready actor for #" + item.pr);
     if (!actor || !positive(actor.id) || typeof actor.login !== "string" || !/^[A-Za-z0-9-]+$/.test(actor.login)) {
       need(item.review, "Missing or changed GitHub Ready transition for #" + item.pr);
       return;
     }
-    need(actors.includes(actor.id), "Unauthorized GitHub Ready actor for #" + item.pr);
     let grant;
     try {
       grant = this.api<{ permission: string; user?: { id: number } }>(

@@ -355,7 +355,7 @@ test("owner Ready profile accepts exact independent PASS for an unobservable tra
   const reviewed = f.pull(2, "independently-reviewed");
   const timeline = repoPath + "/issues/2/timeline?per_page=100&page=1";
   f.endpoints[timeline] = [
-    { event: "ready_for_review", id: 1002, created_at: "2026-01-03T11:05:00Z", actor: { id: 99, login: "other" } },
+    { event: "ready_for_review", id: 1002, created_at: "2026-01-03T11:05:00Z", actor: { id: 99, login: "other[bot]" } },
     { event: "ready_for_review", id: 1000, created_at: "2026-01-03T11:00:00Z", actor: { id: 42, login: "submitter" } },
   ];
   assert.match(f.run("owner-prepare", [ready, reviewed]).stderr, /Unauthorized GitHub Ready actor for #2/);
@@ -364,6 +364,15 @@ test("owner Ready profile accepts exact independent PASS for an unobservable tra
   assert.match(f.run("owner-prepare", [ready, stale]).stderr, /Missing independent PASS/);
   const candidate = f.prepare([ready, reviewed]);
   f.result(candidate, "success");
+  f.endpoints[timeline] = [
+    { event: "ready_for_review", id: 1002, created_at: "2026-01-03T11:05:00Z", actor: { id: 42, login: "submitter" } },
+  ];
+  f.endpoints.afterCi = { path: timeline, changes: { 0: { event: "convert_to_draft", id: 1003,
+    created_at: "2026-01-03T11:06:00Z", actor: { id: 42, login: "submitter" } } } };
+  assert.match(f.run("owner-publish", [ready, reviewed], candidate).stderr, /returned to Draft: #2/);
+  assert.equal(git(f.remote, "rev-parse", "main"), f.base);
+  delete f.endpoints.afterCi;
+  delete f.endpoints[timeline];
   const published = f.run("owner-publish", [ready, reviewed], candidate);
   assert.equal(published.status, 0, published.stderr);
   assert.deepEqual(JSON.parse(published.stdout).pulls, [1, 2]);

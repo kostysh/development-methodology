@@ -16,7 +16,7 @@ reason; `unknown` blocks only the actions that depend on the missing decision.
 | Accepted sources, priorities, and procedure for changing the baseline | Not set |
 | Languages of communication, project prose, UI, API text, emails | Not set |
 | Original language of quotes and immutable technical identifiers | Preserved |
-| Methodology version, adoption decision, date, and owner | Not set |
+| Active methodology guide, adoption decision, date, and owner | Not set |
 
 ## Authority and stops
 

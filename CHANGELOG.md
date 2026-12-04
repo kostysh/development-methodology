@@ -13,6 +13,8 @@ states what requires action in the adopting project.
   `head` and `dependencies`. Use this format for every selected PR, including
   ones previously submitted with a review in a Ready batch. Existing
   independent PASS profiles continue to use their current batch format.
+- The repository's container isolation tests use TypeScript with the
+  installed Node.js runtime.
 
 ## 5.5.0
 

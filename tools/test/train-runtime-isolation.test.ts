@@ -1,35 +1,46 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
-import { test } from "node:test";
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { after, before, test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { add, config, fixture, git, makeEnv, mod, operate } from "./train-runtime-fixture.ts";
 
-// The isolated verifier is a static test fixture. It needs no registry or network.
+// Build the fixture from the installed Node runtime and its libraries, offline.
+let nodeFixture: { tag: string; id: string } | undefined;
+before(() => {
+  const root = mkdtempSync(join(tmpdir(), "methodology-node-fixture-"));
+  const image = join(root, "image");
+  const archive = join(root, "fixture.tar");
+  const tag = "methodology-train-isolation-" + root.split("-").at(-1)!.toLowerCase();
+  try {
+    mkdirSync(image);
+    copyFileSync(process.execPath, join(image, "node"));
+    const dependencies = execFileSync("ldd", [process.execPath], { encoding: "utf8" });
+    for (const [, path] of dependencies.matchAll(/^[ \t]*(?:\S+[ \t]+=>[ \t]+)?(\/.+?)[ \t]+\(/gm)) {
+      const target = join(image, path.slice(1));
+      mkdirSync(dirname(target), { recursive: true });
+      copyFileSync(path, target);
+    }
+    copyFileSync(fileURLToPath(new URL("./oci-node-probe.ts", import.meta.url)), join(image, "probe.ts"));
+    execFileSync("tar", ["--owner=0", "--group=0", "--mode=a+rX", "-cf", archive, "-C", image, "."]);
+    const id = execFileSync("docker", ["import", "--change", 'ENTRYPOINT ["/node","/probe.ts"]', archive, tag],
+      { encoding: "utf8" }).trim();
+    nodeFixture = { tag, id };
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+after(() => {
+  if (nodeFixture) execFileSync("docker", ["image", "rm", nodeFixture.tag], { stdio: "pipe" });
+});
+
 test("the actual OCI verifier sees the exact files without writer credentials, host Git data or writable candidate/authority", async t => {
   const root=fixture(); t.after(()=>rmSync(root,{recursive:true,force:true}));
-  const imageDir=join(root,"verifier"); mkdirSync(imageDir);
-  writeFileSync(join(imageDir,"verify.c"), `#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <unistd.h>
-#include <fcntl.h>
-int main(int argc, char **argv) {
-  FILE *f = fopen("/candidate/content", "r"); char row[100] = {0};
-  if (!f || !fgets(row, sizeof row, f) || strcmp(row,"accepted $Id$ bytes\\n") ||
-      argc != 3 || strcmp(argv[1],"full") || strlen(argv[2]) != 40 ||
-      geteuid() == 0 || getenv("GH_TOKEN") || getenv("GITHUB_TOKEN") ||
-      !access("/candidate/.git",F_OK) || !access("/var/run/docker.sock",F_OK) ||
-      !access("/candidate/outside-secret",R_OK) || open("/candidate/content",O_WRONLY) != -1) return 2;
-  puts("{\\"result\\":\\"pass\\"}"); return 0;
-}`);
-  execFileSync("cc",["-static","-Os","-s","-o","verify","verify.c"],{cwd:imageDir});
-  const tag="methodology-train-isolation-"+root.split("-").at(-1)!.toLowerCase();
-  const tar=execFileSync("tar",["-cf","-","verify"],{cwd:imageDir});
-  execFileSync("docker",["import","--change",'ENTRYPOINT ["/verify"]',"-",tag],{input:tar});
-  t.after(()=>execFileSync("docker",["image","rm",tag],{stdio:"pipe"}));
   const c=config(root);
-  c.suiteImage=execFileSync("docker",["image","inspect","--format","{{.Id}}",tag],{encoding:"utf8"}).trim();
+  c.suiteImage=nodeFixture!.id;
   add(root,1,"content","accepted $Id$ bytes");
   const sentinel=join(root,"writer-secret"); writeFileSync(sentinel,"writer only");
   const author=join(root,"author"); symlinkSync(sentinel,join(author,"outside-secret"));
@@ -47,8 +58,6 @@ int main(int argc, char **argv) {
 });
 
 test("the packaged verifier exercises fresh PostgreSQL on full and targeted runs and releases its resources",async t=>{
-  const {dirname,resolve}=await import("node:path");
-  const {fileURLToPath}=await import("node:url");
   const {realpathSync,cpSync,readFileSync}=await import("node:fs");
   const {randomUUID}=await import("node:crypto");
   const {Objects}=await import("./train-runtime-fixture.ts");
@@ -98,14 +107,7 @@ exit "$status"
   assert.deepEqual(runSuite(c,obj,id,"docs",sha,[]),{result:"pass"});
   // The trusted oracle contacts the separately running candidate over
   // loopback and observes the bytes served from the exact selected tree.
-  const context=join(root,"service");mkdirSync(context);
-  writeFileSync(join(context,"service.pl"),`use IO::Socket::INET;
-my $s=IO::Socket::INET->new(LocalAddr=>"127.0.0.1",LocalPort=>8098,Listen=>8,ReuseAddr=>1) or die;
-while(my $client=$s->accept){open my $f,"<","/candidate/products.csv" or die;while(my $line=<$f>){print {$client} $line;}close $client;}
-`);
-  writeFileSync(join(context,"Dockerfile"),"FROM "+base+'\nCOPY service.pl /opt/service.pl\nENTRYPOINT ["perl","/opt/service.pl"]\n');
-  c.serviceImage=docker("build","--network=none","--label","methodology.test="+id,"-q",context);
-  t.after(()=>docker("image","rm",c.serviceImage!));
+  c.serviceImage=nodeFixture!.id;
   const oracle=join(root,"oracle");cpSync(src,oracle,{recursive:true});
   writeFileSync(join(oracle,"full.list"),"service-readback\n");
   writeFileSync(join(oracle,"cases","service-readback"),`#!/bin/bash

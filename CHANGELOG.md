@@ -4,6 +4,18 @@ These entries are for a project that updates its copy of the package
 ([update procedure](ADOPTION.md#updating-the-methodology)). Each version
 states what requires action in the adopting project.
 
+## 5.5.1
+
+- [Ready admission](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs)
+  uses the current status of open PRs from the same repository after author
+  verification. When upgrading a Ready profile from 5.5.0, remove
+  `readyActors` and rebuild all batch items with `pr`, `ref` (the source branch),
+  `head` and `dependencies`. Use this format for every selected PR, including
+  ones previously submitted with a review in a Ready batch. Existing
+  independent PASS profiles continue to use their current batch format.
+- The repository's container isolation tests use TypeScript with the
+  installed Node.js runtime.
+
 ## 5.5.0
 
 - Apply selected changes to a project-maintained guide in place. Recording
@@ -11,9 +23,9 @@ states what requires action in the adopting project.
   released installation, use the [side-by-side update procedure](ADOPTION.md#updating-the-methodology)
   and keep the previous installation and settings for rollback. Retain the
   filled profile, current admission and checks.
-- Owners can commission [authorized author handoff](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs)
-  for ordinary default-branch PRs. Record the trusted Ready actors, evidence
-  and dependency source. Independent PASS remains the default.
+- This release introduced [authorized author handoff](https://github.com/kostysh/development-methodology/blob/methodology-v5.5.0/defaults/owner-gh-train.md#choose-admission-for-ordinary-prs)
+  for ordinary default-branch PRs. It associated the Ready event with a trusted
+  actor and evidence. Independent PASS remained the default.
 - For optional [proportionate owner CI](defaults/owner-gh-train.md#select-checks-from-the-contribution),
   review documentation paths and required jobs, exercise the checked
   candidate and its dependencies, and bind applicable baseline results

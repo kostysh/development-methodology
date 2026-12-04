@@ -58,7 +58,7 @@ Use the [GitHub default](defaults/merge-train.md) when it fits the project.
 | Exact revision submission branch pattern, task keys, dependencies and retention of closed refs | Not set |
 | Expected PR author ID if restricted, independent reviewer, App bot user ID or human review publisher | Not set |
 | Independent review channel and source of dependency records used by the scheduled agent | Not set |
-| Owner-session admission. Keep independent PASS by default. If selecting [author handoff](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs), record the authorized Ready actors, trusted source-ref writers, author evidence location and dependency protocol. | Independent PASS |
+| Owner-session admission. Keep independent PASS by default. If using [Ready admission](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs) for ordinary default-branch PRs, record that choice and the dependency source. | Independent PASS |
 | Trusted check publishers, approved control revisions for integration and default branches, candidate workflow IDs, Git blobs, required jobs and steps | Not set |
 | Owner-session login, private operator directory, protected paths, authorized test deployment trigger and production isolation evidence, if selected | Not set |
 | Trusted train package and version, runner, lock and status sources | Not set |

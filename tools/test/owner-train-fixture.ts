@@ -150,15 +150,9 @@ console.log(JSON.stringify(value));
       run_id:100, head_sha:candidate, status:"completed", conclusion:outcome, steps:[{name:"Stack",status:"completed",conclusion:outcome}]}]};
   }
   function ready(pr: number, path: string, dependencies: number[] = [], value?: string) {
-    Object.assign(profile, { ownerAdmission: "ready-pr", readyActors: [42] });
-    const submission = pull(pr, path, dependencies, value);
-    const event = { id: 1000 + pr, event: "ready_for_review", created_at: "2026-01-03T11:00:00Z",
-      actor: { id: 42, login: "submitter" } };
-    endpoints[repoPath + "/issues/" + pr + "/timeline?per_page=100&page=1"] = [event];
-    endpoints[repoPath + "/collaborators/submitter/permission"] = { permission: "write", user: {id: 42} };
-    const { ref, head } = submission.review;
-    return { pr, head, dependencies, handoff: { repository, branch, pr, head, ref, event: event.id,
-      evidence: "fixture-record-" + head } };
+    Object.assign(profile, { ownerAdmission: "ready-pr" });
+    const { head, review: { ref } } = pull(pr, path, dependencies, value);
+    return { pr, head, ref, dependencies };
   }
   return {root,remote,edit,profile,base,pull,ready,invoke,run,prepare,result,endpoints,profileFile,batchFile,save};
 }

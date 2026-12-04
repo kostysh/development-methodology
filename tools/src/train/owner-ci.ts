@@ -1,7 +1,7 @@
 import type { WorkflowAuthority } from "./config.js";
 import type { GitHub } from "./github.js";
 
-type Requirement = { name: string; steps: string[] };
+type Requirement = { name: string; steps: string[]; scope?: "full" };
 export type OwnerWorkflow = Pick<WorkflowAuthority, "id" | "path" | "blob"> & { jobs: Requirement[] };
 type RunLink = { id: number; attempt: number; workflow: number; url: string };
 export type CandidateCi = {
@@ -38,11 +38,11 @@ export function validateOwnerWorkflow(value: unknown): OwnerWorkflow {
       typeof value.blob !== "string" || !/^[a-f0-9]{40}$/.test(value.blob) ||
       !Array.isArray(value.jobs) || !value.jobs.length)
     throw new Error("Specify a pinned candidate workflow and its required jobs");
-  const jobs = value.jobs.map((job: unknown) => {
+  const jobs = value.jobs.map((job: unknown): Requirement => {
     if (!record(job) || !name(job.name) || !Array.isArray(job.steps) || !job.steps.length ||
-        !job.steps.every(name) || !unique(job.steps))
+        !job.steps.every(name) || !unique(job.steps) || (job.scope !== undefined && job.scope !== "full"))
       throw new Error("Specify uniquely named required steps for every candidate job");
-    return { name: job.name, steps: job.steps as string[] };
+    return { name: job.name, steps: job.steps as string[], ...(job.scope === "full" ? { scope: job.scope } : {}) };
   });
   if (!unique(jobs.map(job => job.name))) throw new Error("Duplicate required candidate job");
   return { id: value.id, path: value.path, blob: value.blob, jobs };

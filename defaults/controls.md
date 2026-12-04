@@ -21,6 +21,20 @@ the project verifies the control at the boundary it will rely on.
 | Read-only or untrusted verification has no access to mutation credentials. Evidence contains only approved fields. This covers review, browser work, provider checks and release pipelines. [Configuration and secrets](../method/08-environments-and-operations.md#configuration-and-secrets), [data control](../method/10-security-and-privacy.md#data-control), [release isolation](../method/07-integration.md#pipeline-and-release) | The security and operations owners omit write credentials, use scoped identity and isolate filesystem and egress where required. Keep release authority out of candidate execution. The evidence owner allowlists fields at the actual export boundary and checks sensitive outputs with synthetic values. Use the repository's own secret detection where applicable. | An authorized synthetic check emits the permitted status and identifiers. A candidate job cannot use release credentials. An injected token, email, full command, or payload is absent from the persisted output. |
 | The package builds and runs from the declared distribution and dependency set. This covers code-backed skills, tool packaging, and generated outputs where the repository has a declared source. [Dependency verification](../method/05-implementation.md#dependencies-and-tools), [skill ownership](../method/15-skills.md#ownership-split) | The package owner uses the [locked install and distribution checks](#verify-the-distribution). For generated packages, use the established source/output drift check and validate declared active references and assets. | A clean locked build invokes the documented entry point. An out-of-date lockfile, a missing runtime asset, or a generated file that diverges from its source fails the applicable check. |
 
+### Verify browser diagnostic export
+
+When changing how CI records or exports browser diagnostics, run one
+deliberately failing attempt with synthetic data. After the failure and
+before cleanup, inspect the diagnostic files for raw data. Download the
+actual attachment and log of that attempt. Confirm that the attachment
+contains the expected safe event and that the attachment and log omit
+the synthetic marker placed in the raw input.
+
+Exercise both a leaked marker and a missing useful attachment. A passing
+run that skipped export does not exercise this route. Reuse an earlier
+failed attempt only when its recording and export are demonstrably unchanged.
+The profile sets the export format, name and retention.
+
 ## Check artifacts
 
 Run `methodology-controls artifacts <policy.json>` in the adopting Git

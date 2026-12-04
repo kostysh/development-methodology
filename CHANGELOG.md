@@ -4,6 +4,31 @@ These entries are for a project that updates its copy of the package
 ([update procedure](ADOPTION.md#updating-the-methodology)). Each version
 states what requires action in the adopting project.
 
+## 5.5.0
+
+- Install the guide and companion side by side with the previous version
+  using the [update procedure](ADOPTION.md#updating-the-methodology).
+  Retain your filled profile, current admission and checks. Keep the
+  previous version and settings for rollback.
+- Owners can commission [authorized author handoff](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs)
+  for ordinary default-branch PRs. Record the trusted Ready actors, evidence
+  and dependency source. Independent PASS remains the default.
+- For optional [proportionate owner CI](defaults/owner-gh-train.md#select-checks-from-the-contribution),
+  review documentation paths and required jobs, exercise the checked
+  candidate and its dependencies, and bind applicable baseline results
+  to its base and SHA. Authorize [hold comments](defaults/owner-gh-train.md#deliver-hold-comments)
+  explicitly before using them.
+- Apply the targeted verification rules where they fit the change. Check
+  [browser readiness](method/06-verification.md#end-to-end-and-negative-acceptance),
+  [shard coverage](method/06-verification.md#run-composition),
+  [failed diagnostic export](defaults/controls.md#verify-browser-diagnostic-export),
+  [typical UI workload](method/11-ui-and-design.md#from-behavior-to-presentation),
+  [protected reads](method/09-data-and-migrations.md#invariants-and-failure)
+  and [affected projections and policy settings](method/05-implementation.md#contracts-and-layers).
+- Reconcile the issue and board at work transitions where separate surfaces
+  exist. If your assignment ends before final reconciliation, use the
+  [existing handoff route](method/04-task-management.md#closure-reconciliation).
+
 ## 5.4.1
 
 - Set the merge train cadence in the project profile. For hourly operation,

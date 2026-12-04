@@ -21,11 +21,12 @@ type Profile = {
   baseline?: { controller: string; receipt: string };
   notifyHolds?: boolean;
 };
-type Review = {
-  repository: string; branch: string; base: string; pr: number; head: string; ref: string;
-  verdict: string; reviewer: string; evidence: string;
+type SubmissionEvidence = {
+  repository: string; branch: string; pr: number; head: string; ref: string; evidence: string;
 };
-type Item = { pr: number; head: string; ref: string; review?: Review; readyEvent?: number; evidence?: string; dependencies: number[] };
+type Review = SubmissionEvidence & { base: string; verdict: string; reviewer: string };
+type Handoff = SubmissionEvidence & { event: number };
+type Item = { pr: number; head: string; ref: string; review?: Review; handoff?: Handoff; dependencies: number[] };
 type Batch = { base: string; pulls: Item[] };
 type Operation = "owner-prepare" | "owner-check" | "owner-publish";
 
@@ -73,7 +74,7 @@ function profile(path: string): Profile {
   c.checks ??= [];
   need(Array.isArray(c.checks), "Specify PR checks as an array");
   need(Array.isArray(c.protectedPaths), "Specify the protected project CI and deployment control paths");
-  c.protectedPaths = [".github", ...c.protectedPaths.map(p => gitPath(p, true))];
+  c.protectedPaths = [".github", ...c.protectedPaths.map(p => gitPath(p, true).replace(/\/$/, ""))];
   need(Array.isArray(c.workflows) && c.workflows.length, "Specify mandatory candidate workflows");
   return c;
 }
@@ -100,20 +101,20 @@ function batch(path: string, c: Profile): Batch {
     oid(p.head);
     need(positive(p.pr) && Array.isArray(p.dependencies) && p.dependencies.every(positive) &&
       !p.dependencies.includes(p.pr), "Invalid PR or dependencies");
-    if (c.ownerAdmission === "ready-pr" && p.review === undefined) {
-      need(line(p.ref) && positive(p.readyEvent) && line(p.evidence) &&
-        new Set(p.dependencies).size === p.dependencies.length,
-        "Expected exact ref, Ready event and author evidence for PR #" + p.pr);
-      continue;
+    const authorHandoff = c.ownerAdmission === "ready-pr" && p.review === undefined;
+    const evidence = authorHandoff ? p.handoff : p.review;
+    const bound = evidence && evidence.repository === c.repository && evidence.branch === c.branch &&
+      evidence.pr === p.pr && evidence.head === p.head && line(evidence.ref) && line(evidence.evidence);
+    if (authorHandoff) {
+      need(bound && positive(p.handoff?.event), "Missing author evidence binding the Ready event, head and ref for #" + p.pr);
+    } else {
+      need(bound && p.review?.base === b.base && p.review.verdict === "PASS" && line(p.review.reviewer),
+        "Missing independent PASS for exact repository, target, base, PR, source ref and head: #" + p.pr);
     }
-    const v = p.review;
-    need(v && v.repository === c.repository && v.branch === c.branch && v.head === p.head && v.base === b.base &&
-      v.pr === p.pr && line(v.ref) && v.verdict === "PASS" && line(v.reviewer) && line(v.evidence),
-      "Missing independent PASS for exact repository, target, base, PR, source ref and head: #" + p.pr);
     if (c.ownerAdmission === "ready-pr")
-      need(p.readyEvent === undefined && p.evidence === undefined && new Set(p.dependencies).size === p.dependencies.length,
-        "Use one admission record for PR #" + p.pr);
-    p.ref = v.ref;
+      need((authorHandoff || p.handoff === undefined) && new Set(p.dependencies).size === p.dependencies.length,
+        "Use one admission record and unique dependencies for PR #" + p.pr);
+    p.ref = evidence!.ref;
   }
   return b;
 }
@@ -140,8 +141,8 @@ class OwnerReader extends GitHub {
     const raw = this.api<Parameters<GitHub["pull"]>[0] & { body: unknown }>(this.repo("pulls/" + item.pr));
     need(raw.body === null || typeof raw.body === "string", "Cannot read PR description: #" + item.pr);
     const deps = new Set<number>();
-    for (const row of (raw.body ?? "").split(/\r?\n/)) {
-      if (!/^[ \t]*Depends-On(?:[ \t]*:|[ \t]+#|[ \t]*$)/i.test(row)) continue;
+    for (const row of (raw.body ?? "").split(/\r\n|[\r\n]/)) {
+      if (!/^Depends-On(?:\s*[:=#]|\s+[+-]?\d|\s*$)/i.test(row.trimStart())) continue;
       const match = /^Depends-On: #([1-9]\d*)$/.exec(row);
       const pr = Number(match?.[1]);
       need(positive(pr) && pr !== item.pr, "Invalid dependency declaration on #" + item.pr);
@@ -153,19 +154,22 @@ class OwnerReader extends GitHub {
   }
   verifyReady(item: Item, actors: number[]) {
     type Event = { id: number; event: string; created_at: string; actor: { id: number; login: string } | null };
-    let event: Event | undefined;
+    let latest: Event[] = [];
     try {
       const observed = this.pages<Event>(this.repo("issues/" + item.pr + "/timeline"))
         .filter(row => row.event === "ready_for_review" || row.event === "convert_to_draft")
         .map(row => ({ row, time: Date.parse(row.created_at) }));
       observed.sort((a, b) => b.time - a.time);
-      if (observed.every(row => Number.isFinite(row.time)) && observed[0]?.time !== observed[1]?.time)
-        event = observed[0]?.row;
+      if (observed.every(row => Number.isFinite(row.time))) {
+        const time = observed[0]?.time;
+        latest = observed.filter(row => row.time === time).map(row => row.row);
+      }
     } catch { /* An unreadable timeline can use exact independent PASS. */ }
-    need(event?.event !== "convert_to_draft", "PR returned to Draft: #" + item.pr);
-    const actor = event?.event === "ready_for_review" ? event.actor : undefined;
-    if (actor && positive(actor.id))
-      need(actors.includes(actor.id), "Unauthorized GitHub Ready actor for #" + item.pr);
+    need(latest.every(event => event.event !== "convert_to_draft"), "PR returned to Draft: #" + item.pr);
+    need(latest.every(event => !positive(event.actor?.id) || actors.includes(event.actor.id)),
+      "Unauthorized GitHub Ready actor for #" + item.pr);
+    const event = latest.length === 1 ? latest[0] : undefined;
+    const actor = event?.actor;
     if (!actor || !positive(actor.id) || typeof actor.login !== "string" || !/^[A-Za-z0-9-]+$/.test(actor.login)) {
       need(item.review, "Missing or changed GitHub Ready transition for #" + item.pr);
       return;
@@ -180,7 +184,7 @@ class OwnerReader extends GitHub {
     }
     need(grant.user?.id === actor.id && ["write", "admin"].includes(grant.permission),
       "GitHub Ready actor lacks repository write authority for #" + item.pr);
-    need(item.review || event?.id === item.readyEvent, "Missing or changed GitHub Ready transition for #" + item.pr);
+    need(item.review || event?.id === item.handoff?.event, "Missing or changed GitHub Ready transition for #" + item.pr);
   }
   postHold(pr: number, body: string, authorityFd: number) {
     command("gh", ["api", "--hostname", "github.com", "-X", "POST", this.repo("issues/" + pr + "/comments"), "--input", "-"],

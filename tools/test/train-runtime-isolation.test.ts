@@ -17,8 +17,9 @@ before(() => {
   try {
     mkdirSync(image);
     copyFileSync(process.execPath, join(image, "node"));
-    const dependencies = execFileSync("ldd", [process.execPath], { encoding: "utf8" });
-    for (const [, path] of dependencies.matchAll(/^[ \t]*(?:\S+[ \t]+=>[ \t]+)?(\/.+?)[ \t]+\(/gm)) {
+    const { sharedObjects } = process.report.getReport() as { sharedObjects: string[] };
+    for (const path of sharedObjects) {
+      if (!path.startsWith("/")) continue;
       const target = join(image, path.slice(1));
       mkdirSync(dirname(target), { recursive: true });
       copyFileSync(path, target);

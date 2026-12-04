@@ -13,6 +13,9 @@ or the policy of its hosting repository. Start with [README.md](README.md),
 - Do not import application code, contracts, product requirements, customer data,
   task registers, designs, migrations, workflows, environment files, credentials,
   or historical project evidence.
+- Do not name or link private projects in documentation, source code,
+  comments, tests, examples, commit messages, or release notes. Use generic
+  examples to protect project confidentiality.
 - Preserve the difference between a general principle, a conditional practice,
   and a project-specific choice. Keep the latter in the project profile.
 - The originating project is provenance only, never an operational dependency;

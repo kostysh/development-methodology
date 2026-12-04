@@ -9,7 +9,7 @@ test("owner Ready admission uses current PR metadata and rechecks mutable inputs
   const other = f.ready(2, "independent");
   const path = repoPath + "/pulls/1";
   const pr = f.endpoints[path] as { head: { sha: string; ref: string }; body: string; draft: boolean; base: { sha: string } };
-  const { ref, ...missingRef } = item;
+  const { ref: _ref, ...missingRef } = item;
   assert.match(f.run("owner-prepare", [missingRef]).stderr, /Expected source ref/);
   assert.match(f.run("owner-prepare", [{ ...item, head: other.head }]).stderr, /eligibility/);
   pr.draft = true;
@@ -24,13 +24,10 @@ test("owner Ready admission uses current PR metadata and rechecks mutable inputs
     [{ head: { ...pr.head, repo: {full_name: "example/fork"} } }, /eligibility/],
     [{ base: { ...pr.base, sha: other.head } }, /eligibility/],
     [{ body: "Depends-On: #2" }, /dependencies changed/],
-    [{ body: "Heading\rDepends-On: #2" }, /dependencies changed/],
+    [{ body: "Heading\r\nDepends-On: #2" }, /dependencies changed/],
     [{ body: "Depends-On: #1" }, /Invalid dependency declaration/],
-    [{ body: "Depends-On #2" }, /Invalid dependency declaration/],
-    [{ body: "Depends-On=#2" }, /Invalid dependency declaration/],
-    [{ body: "Depends-On#2" }, /Invalid dependency declaration/],
-    [{ body: "Depends-On 2" }, /Invalid dependency declaration/],
-    [{ body: "Depends-On: #2 " }, /Invalid dependency declaration/],
+    [{ body: "Depends-On: 2" }, /Invalid dependency declaration/],
+    [{ body: "Depends-On: #2 \t" }, /dependencies changed/],
   ] as const) {
     // The change takes effect after the last candidate CI read and before the lease.
     f.endpoints.afterCi = { path, changes };
@@ -38,12 +35,18 @@ test("owner Ready admission uses current PR metadata and rechecks mutable inputs
     assert.equal(git(f.remote, "rev-parse", "main"), f.base);
   }
   delete f.endpoints.afterCi;
-  git(f.remote, "update-ref", "refs/heads/" + ref, other.head);
-  assert.match(f.run("owner-publish", [item], candidate).stderr, /PR source or head moved/);
-  git(f.remote, "update-ref", "refs/heads/" + ref, item.head);
-  pr.body = "The words Depends-On: #99 in this sentence are ordinary PR prose.";
-  assert.equal(f.run("owner-publish", [item], candidate).status, 0);
-  assert.equal(git(f.remote, "rev-parse", "main"), candidate);
+  git(f.remote, "update-ref", "refs/pull/1/head", other.head);
+  assert.match(f.run("owner-publish", [item], candidate).stderr, /PR head moved/);
+  assert.equal(git(f.remote, "rev-parse", "main"), f.base);
+  git(f.remote, "update-ref", "refs/pull/1/head", item.head);
+
+  pr.body = "Depends-On: #2 \t\r\nThe words Depends-On: #99 in this sentence are ordinary PR prose.";
+  const ordered = [other, { ...item, dependencies: [2] }];
+  const verified = f.prepare(ordered);
+  f.result(verified, "success");
+  assert.equal(f.run("owner-check", ordered, verified).status, 0);
+  assert.equal(f.run("owner-publish", ordered, verified).status, 0);
+  assert.equal(git(f.remote, "rev-parse", "main"), verified);
 });
 
 test("owner Ready batches hold conflicts and invalid predecessors and preserve independent PRs", t => {

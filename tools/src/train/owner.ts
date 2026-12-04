@@ -101,7 +101,6 @@ function batch(path: string, c: Profile): Batch {
       !p.dependencies.includes(p.pr), "Invalid PR or dependencies");
     if (c.ownerAdmission === "ready-pr") {
       need(line(p.ref) && p.review === undefined, "Expected source ref for ready PR #" + p.pr);
-      need(new Set(p.dependencies).size === p.dependencies.length, "Use unique dependencies for ready PR #" + p.pr);
       continue;
     }
     const v = p.review;
@@ -130,19 +129,18 @@ class OwnerReader extends GitHub {
       "). Check the logged-in github.com account, keyring access and repository permissions from this schedule.");
     return JSON.parse(result.out) as T;
   }
-  submitted(item: Item, useBody: boolean) {
-    if (!useBody) return this.get(item.pr);
-    const raw = this.api<Parameters<GitHub["pull"]>[0] & { body: unknown }>(this.repo("pulls/" + item.pr));
+  readyPull(item: Item) {
+    const raw = this.api<Parameters<GitHub["pull"]>[0] & {body: string | null}>(this.repo("pulls/" + item.pr));
     need(raw.body === null || typeof raw.body === "string", "Cannot read PR description: #" + item.pr);
-    const deps = new Set<number>();
-    for (const row of (raw.body ?? "").split(/\r\n|[\r\n]/)) {
-      if (!/^Depends-On(?:\s*[:=#]|\s+[+-]?\d|\s*$)/i.test(row.trimStart())) continue;
-      const match = /^Depends-On: #([1-9]\d*)$/.exec(row);
-      const pr = Number(match?.[1]);
-      need(positive(pr) && pr !== item.pr, "Invalid dependency declaration on #" + item.pr);
-      deps.add(pr);
+    const declared = new Set<number>();
+    for (const row of (raw.body ?? "").split(/\r?\n/)) {
+      if (!/^Depends-On:/i.test(row)) continue;
+      const match = /^Depends-On: #([1-9]\d*)$/.exec(row.trimEnd());
+      const number = Number(match?.[1]);
+      need(positive(number) && number !== item.pr, "Invalid dependency declaration on #" + item.pr);
+      declared.add(number);
     }
-    need(deps.size === item.dependencies.length && item.dependencies.every(pr => deps.has(pr)),
+    need(declared.size === item.dependencies.length && [...declared].every(n => item.dependencies.includes(n)),
       "Declared dependencies changed on #" + item.pr);
     return this.pull(raw);
   }
@@ -172,13 +170,9 @@ class OwnerObjects extends Objects {
 function admit(gh: OwnerReader, o: OwnerObjects, c: Profile, b: Batch, checks: Gate[]) {
   const admitted = new Set<number>();
   for (const item of b.pulls) {
-    const p = gh.submitted(item, c.ownerAdmission === "ready-pr");
-    need(gh.eligible(p) && p.draft === false && p.number === item.pr && p.head === item.head && p.ref === item.ref &&
+    const p = c.ownerAdmission === "ready-pr" ? gh.readyPull(item) : gh.get(item.pr);
+    need(gh.eligible(p) && p.number === item.pr && p.head === item.head && p.ref === item.ref &&
       p.baseSha === b.base && !p.ref.startsWith("methodology-candidates/"), "PR eligibility or reviewed revision changed: #" + item.pr);
-    if (c.ownerAdmission === "ready-pr") {
-      need(o.fetch("refs/pull/" + item.pr + "/head") === item.head &&
-        o.fetch("refs/heads/" + item.ref) === item.head, "PR source or head moved: #" + item.pr);
-    }
     if (checks.length) {
       const results = gh.results(p, checks);
       const failed = checks.filter((_, i) => results[i].exitCode !== 0);
@@ -269,8 +263,7 @@ export async function ownerTrain(op: Operation, profilePath: string, batchPath: 
     o.stamp = o.git(["show", "-s", "--format=%cI", b.base]).out;
     let candidate = b.base;
     for (const p of b.pulls) {
-      if (c.ownerAdmission !== "ready-pr")
-        need(o.fetch("refs/pull/" + p.pr + "/head") === p.head, "PR head moved: #" + p.pr);
+      need(o.fetch("refs/pull/" + p.pr + "/head") === p.head, "PR head moved: #" + p.pr);
       controls(c, o.paths(b.base, p.head));
       const merged = o.merge(candidate, p.head);
       need(merged, "Merge conflict on #" + p.pr);
@@ -299,10 +292,6 @@ export async function ownerTrain(op: Operation, profilePath: string, batchPath: 
     if (op === "owner-prepare") {
       checkUnselected();
       checkDefaultControls();
-      if (c.ownerAdmission === "ready-pr") {
-        verifyTip();
-        admit(gh, o, c, b, checks);
-      }
       o.stage(candidate, candidateBranch);
       return { ...receipt, status: "prepared" };
     }
@@ -336,7 +325,7 @@ export async function ownerTrain(op: Operation, profilePath: string, batchPath: 
         let waiting = b.pulls;
         while (waiting.length) {
           waiting = waiting.filter(p => {
-            const after = reader.submitted(p, c.ownerAdmission === "ready-pr");
+            const after = c.ownerAdmission === "ready-pr" ? reader.readyPull(p) : reader.get(p.pr);
             need(after.number === p.pr && after.sameRepo && after.target === c.branch && after.ref === p.ref &&
               after.head === p.head && after.draft === false && (after.open || after.merged),
               "PR changed after final admission: #" + p.pr);

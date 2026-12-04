@@ -131,7 +131,7 @@
     "working_state": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "notes": [
-    "Disposable primary checkout contains a restricted archive of actual Passapure entrypoints and existing methodology; separate synthetic filled profile. Byte fingerprints for all tracked files, Git refs and objects were unchanged after rollback.",
+    "The disposable checkout used copies of existing project entry points and guidance with a separate synthetic profile. Byte fingerprints for all tracked files, Git refs and objects matched after rollback.",
     "A test harness originally expected gh to print SHA256SUMS on success; gh did not. The documented installer completed on that attempt. Repeated in a second fresh release root, using tool exit status and independent exact-source verification.",
     "Amended rollback procedure scopes inactive train, hooks, deployment and skill updates to configured cases."
   ]

@@ -24,12 +24,9 @@ The source is the Russian working draft `development-methodology/refactor/plan.m
 in the research repository, dated 2026-11-19. Its SHA-256 is
 `b96cb499140241f86cd3ea87419a2e0e6ae74b23bafe3f89647ed829ebfc8831`.
 The eight stages retain the source's numbered actions and completion criteria.
-The I1 retrospective provides calibration cases from one project with a partial
-adoption. Maintainers can trace the study to `docs/research/retro-i1/README.md`
-in the Passapure repository. The prototype comprises `sessions.ts`, `delivery.ts`
-and `audits.ts` under `scripts/retro-i1/` in that repository. Its project
-records, logs and scripts stay with their owner. The research draft gives
-the numerical evidence at lines 20–27,
+An iteration retrospective provides calibration cases from one project with a
+partial adoption. The original study and prototype stay with their owner.
+The research draft gives the numerical evidence at lines 20–27,
 188–193, 338–340 and 419–424. Each adopter establishes its own process
 baseline for comparison. This is a measurement of delivery. Stage 5 uses
 baseline tests for specified behavior. The [glossary](../../GLOSSARY.md)

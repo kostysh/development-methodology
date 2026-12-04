@@ -64,22 +64,24 @@ To select author handoff on the default branch, set `"ownerAdmission":
 only where all such writers are trusted to enforce the handoff. Record the
 evidence location and the authority in the [profile](../PROJECT-PROFILE.md#merge-train).
 Authors finish the applicable audits and development checks, save evidence
-for the exact source ref and head, and mark the PR ready from Draft. For a
-new head or ref, submit a fresh handoff. When the base changes, the author
+for the exact source ref and head, and mark the PR ready from Draft. Record
+the transition's event ID against the same evidence for that revision.
+For a new head or ref, submit a fresh handoff. When the base changes, the author
 reassesses their evidence if its affected scope changes.
 
-The coordinator validates the author evidence for the repository, PR,
-source ref and head. In the batch, replace `review` with `ref`, `readyEvent`
-(the numeric ID of the latest `ready_for_review` event from the PR timeline)
-and `evidence` (the trusted record's locator). Keep `pr`, `head` and
-`dependencies`. The companion reads the event from GitHub and checks its
+The coordinator validates the binding between that event and the repository,
+target, PR, source ref and head in the trusted author record. In the batch,
+replace `review` with `handoff`. Its fields are `repository`, `branch`,
+`pr`, `ref`, `head`, `evidence` (the trusted record's locator) and
+`event` (the numeric ID of its `ready_for_review` event). The companion
+reads the event from GitHub and checks its
 actor against the configured IDs and current repository write permission.
 It also verifies the PR head and the actual source branch. When GitHub
 cannot establish the transition or its authority, the batch may use the
 exact independent PASS object instead for that PR. The same dependency
 rules apply. A confirmed return to Draft or an unauthorized Ready actor
-holds the PR even if a PASS is present. Obtain an authorized handoff before
-resubmitting it.
+at the latest observed timestamp holds the PR even if a PASS is present.
+Obtain an authorized handoff before resubmitting it.
 
 In this mode, get dependencies only from standalone `Depends-On: #N` lines
 in the PR description, with one positive PR number per line. Count repeated

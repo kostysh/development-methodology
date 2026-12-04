@@ -156,8 +156,9 @@ console.log(JSON.stringify(value));
       actor: { id: 42, login: "submitter" } };
     endpoints[repoPath + "/issues/" + pr + "/timeline?per_page=100&page=1"] = [event];
     endpoints[repoPath + "/collaborators/submitter/permission"] = { permission: "write", user: {id: 42} };
-    return { pr, head: submission.head, dependencies, ref: submission.review.ref, readyEvent: event.id,
-      evidence: "fixture-record-" + submission.head };
+    const { ref, head } = submission.review;
+    return { pr, head, dependencies, handoff: { repository, branch, pr, head, ref, event: event.id,
+      evidence: "fixture-record-" + head } };
   }
   return {root,remote,edit,profile,base,pull,ready,invoke,run,prepare,result,endpoints,profileFile,batchFile,save};
 }
@@ -299,7 +300,8 @@ test("owner Ready admission checks the provider actor and rechecks mutable submi
   grant.permission = "read";
   assert.match(f.run("owner-prepare", [item]).stderr, /lacks repository write authority/);
   grant.permission = "write";
-  assert.match(f.run("owner-prepare", [{ ...item, readyEvent: 42 }]).stderr, /Missing or changed GitHub Ready/);
+  assert.match(f.run("owner-prepare", [{ ...item, handoff: { ...item.handoff, event: 42 } }]).stderr, /Missing or changed GitHub Ready/);
+  assert.match(f.run("owner-prepare", [{ ...item, head: other.head }]).stderr, /Missing author evidence binding/);
   const candidate = f.prepare([item]);
   f.result(candidate, "success");
   for (const [changes, expected] of [
@@ -308,8 +310,12 @@ test("owner Ready admission checks the provider actor and rechecks mutable submi
     [{ head: { ...pr.head, sha: other.head } }, /eligibility/],
     [{ base: { ...pr.base, sha: other.head } }, /eligibility/],
     [{ body: "Depends-On: #2" }, /dependencies changed/],
+    [{ body: "Heading\rDepends-On: #2" }, /dependencies changed/],
     [{ body: "Depends-On: #1" }, /Invalid dependency declaration/],
     [{ body: "Depends-On #2" }, /Invalid dependency declaration/],
+    [{ body: "Depends-On=#2" }, /Invalid dependency declaration/],
+    [{ body: "Depends-On#2" }, /Invalid dependency declaration/],
+    [{ body: "Depends-On 2" }, /Invalid dependency declaration/],
     [{ body: "Depends-On: #2 " }, /Invalid dependency declaration/],
   ] as const) {
     // The change takes effect after the last candidate CI read and before the lease.
@@ -318,9 +324,9 @@ test("owner Ready admission checks the provider actor and rechecks mutable submi
     assert.equal(git(f.remote, "rev-parse", "main"), f.base);
   }
   delete f.endpoints.afterCi;
-  git(f.remote, "update-ref", "refs/heads/" + item.ref, other.head);
+  git(f.remote, "update-ref", "refs/heads/" + item.handoff.ref, other.head);
   assert.match(f.run("owner-publish", [item], candidate).stderr, /PR source or head moved/);
-  git(f.remote, "update-ref", "refs/heads/" + item.ref, item.head);
+  git(f.remote, "update-ref", "refs/heads/" + item.handoff.ref, item.head);
   pr.body = "The words Depends-On: #99 in this sentence are ordinary PR prose.";
   assert.equal(f.run("owner-publish", [item], candidate).status, 0);
   assert.equal(git(f.remote, "rev-parse", "main"), candidate);
@@ -334,10 +340,13 @@ test("owner Ready batches hold conflicts and invalid predecessors and preserve i
   const dependent = f.ready(4, "guide.md", [2]);
   const cyclic = [f.ready(5, "a", [6]), f.ready(6, "b", [5])];
   const protectedChange = f.ready(7, ".github/workflows/other.yml");
+  f.profile.protectedPaths.push("protected/");
+  const protectedDirectory = f.ready(8, "protected/guide.md");
   assert.match(f.run("owner-prepare", [first, second, independent, dependent]).stderr, /Merge conflict on #2/);
   assert.match(f.run("owner-prepare", [first, independent, dependent]).stderr, /Missing integrated or earlier dependency #2/);
   assert.match(f.run("owner-prepare", cyclic).stderr, /Missing integrated or earlier dependency #6/);
   assert.match(f.run("owner-prepare", [protectedChange]).stderr, /Protected CI/);
+  assert.match(f.run("owner-prepare", [protectedDirectory]).stderr, /Protected CI.*protected\/guide.md/);
   const remaining = [first, independent];
   const candidate = f.prepare(remaining);
   f.result(candidate, "success");
@@ -345,7 +354,7 @@ test("owner Ready batches hold conflicts and invalid predecessors and preserve i
   assert.equal(published.status, 0, published.stderr);
   assert.deepEqual(JSON.parse(published.stdout).pulls, [1, 3]);
   assert.equal(git(f.remote, "rev-parse", "main"), candidate);
-  for (const excluded of [second, dependent, ...cyclic, protectedChange])
+  for (const excluded of [second, dependent, ...cyclic, protectedChange, protectedDirectory])
     assert.equal(git(f.remote, "merge-base", candidate, excluded.head), f.base);
 });
 
@@ -354,11 +363,16 @@ test("owner Ready profile accepts exact independent PASS for an unobservable tra
   const ready = f.ready(1, "same-batch");
   const reviewed = f.pull(2, "independently-reviewed");
   const timeline = repoPath + "/issues/2/timeline?per_page=100&page=1";
-  f.endpoints[timeline] = [
+  const transitions = [
     { event: "ready_for_review", id: 1002, created_at: "2026-01-03T11:05:00Z", actor: { id: 99, login: "other[bot]" } },
     { event: "ready_for_review", id: 1000, created_at: "2026-01-03T11:00:00Z", actor: { id: 42, login: "submitter" } },
   ];
+  f.endpoints[timeline] = transitions;
   assert.match(f.run("owner-prepare", [ready, reviewed]).stderr, /Unauthorized GitHub Ready actor for #2/);
+  transitions[1].created_at = transitions[0].created_at;
+  assert.match(f.run("owner-prepare", [ready, reviewed]).stderr, /Unauthorized GitHub Ready actor for #2/);
+  transitions[1].event = "convert_to_draft";
+  assert.match(f.run("owner-prepare", [ready, reviewed]).stderr, /returned to Draft: #2/);
   delete f.endpoints[timeline];
   const stale = { ...reviewed, review: { ...reviewed.review, base: ready.head } };
   assert.match(f.run("owner-prepare", [ready, stale]).stderr, /Missing independent PASS/);

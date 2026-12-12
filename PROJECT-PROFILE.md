@@ -68,6 +68,7 @@ Use the [GitHub default](defaults/merge-train.md) when it fits the project.
 | Maximum run duration and how the trusted runner renews its access | Not set |
 | PR limit `N`, migration PR limit, and full-suite run budget | Not set |
 | Recurrence window `M` in days | Not set |
+| Retry policy: the flaky-test rule with targeted replay, or [first attempt through project CI](method/06-verification.md#verification-for-a-merge-train) | Flaky-test rule |
 | Paths eligible for the documentation-only route. For [owner candidate scope](defaults/owner-gh-train.md#select-checks-from-the-contribution), record the approved path policy, unconditional and scope-specific jobs, and whether a joint batch is allowed. | Not set |
 | Applicable [protected baseline controller and pair readback](defaults/owner-gh-train.md#require-protected-baseline-results) | Not set |
 | Authorized [hold channel](defaults/owner-gh-train.md#deliver-hold-comments), writer and retained decision record | Run report |
@@ -149,6 +150,7 @@ script as proof of success.
 | Protected test baseline, when adopted | Tool release and commands, hook host and version, required CI check | Test author, test owner and CI owner. Scope, trusted settings and baseline location | Accepted commit and manifest source, activation evidence, fallback before adoption |
 | Task recovery for agents | [Writer, snapshot, recovery and hook](defaults/task-recovery.md). Release and host: not set | Task state path, ignore rule, writer, positive line and byte limits: not set | Compaction, session interruption, long-run result and manual fallback: not verified |
 | Real integration and API | Not set | Not set | Not set |
+| End-to-end suite cost and stability, when it grows with the product | Budget counter, state builder and its reachability check, run record, reduced-resource run: not set | [Defaults](defaults/end-to-end-suites.md) or project values: counted operations, suite budget, slow mode, time limit and factor, target ratio, slowest environment, test values of product intervals, record period, rate window and target, reduced-run schedule | First-attempt record, reduced-run report: not set |
 | UI: reproducible test and direct walkthrough | Not set | Not set | Not set |
 | Data: clean replay and upgrade | Not set | Not set | Not set |
 | Secrets, dependencies, workflow checks | Not set | Not set | Not set |

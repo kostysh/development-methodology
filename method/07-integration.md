@@ -195,6 +195,15 @@ set and that mandatory postconditions still run, including scheduled scans,
 manual checks and protected baseline verification where applicable. Keep
 production separately authorized.
 
+When runners have few cores, split independent work into parallel jobs
+instead of raising parallelism inside one job, and keep work that needs the
+same environment in one job. When moving a command to another job, carry
+over each precondition that earlier steps provided, such as generated code,
+a build that later checks read, or tool setup. Prove the new layout on a run
+whose scope rule executes the moved jobs: a run that skips them proves
+nothing about them. Size the runner pool for the peak of concurrent jobs,
+including other workflows the same event starts.
+
 If a privileged release is needed, separate verification of the untrusted
 candidate from publication: minimal permissions, a verified source, identity
 of the build artifact, no running of candidate scripts with release secrets.

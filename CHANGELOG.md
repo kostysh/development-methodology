@@ -4,6 +4,35 @@ These entries are for a project that updates its copy of the package
 ([update procedure](ADOPTION.md#updating-the-methodology)). Each version
 states what requires action in the adopting project.
 
+## 5.6.0
+
+- Update through the [existing procedure](ADOPTION.md#updating-the-methodology).
+  Retain the filled profile and the current admission and checks.
+- New rules on the [cost and stability of end-to-end suites](method/06-verification.md#cost-and-stability-of-end-to-end-suites)
+  that drive the real stack and grow with the product. Scenarios keep the
+  real path and take their preconditions from a state builder that writes
+  only reachable states to the test data store, with a check of that
+  reachability. An operation budget, not a time limit, bounds a scenario's
+  cost; the time limit guards against hangs. Product intervals become
+  settings with a short test value once one tick is cheap. The rules also
+  cover the cost of one operation, cleanup of shared bounded lists, query
+  statistics after bulk fixtures, running the built candidate in CI, and a
+  per-scenario first-attempt record with a reduced-resource run.
+- [Pipeline and release](method/07-integration.md#pipeline-and-release)
+  covers splitting CI work across jobs: carry over each moved command's
+  preconditions and prove the layout on a run that executes the moved jobs.
+- A merge train can [require every test to pass on the first attempt](method/06-verification.md#verification-for-a-merge-train)
+  through project CI instead of targeted replay. The companion's targeted
+  replay still always applies the flaky-test rule; its behavior is unchanged.
+- [Starting values](defaults/end-to-end-suites.md) for the budget, margins,
+  slow mode, pilot, run record and report.
+- Actions when updating from 5.5.x: if the project has such a suite, fill in
+  the new row in [Tools and checks](PROJECT-PROFILE.md#tools-and-checks) and
+  run the pilot on one file before migrating the suite; otherwise mark the
+  row `not_applicable`. If the project uses a merge train, record its retry
+  policy in the new row of the [Merge train](PROJECT-PROFILE.md#merge-train)
+  section; the default is the flaky-test rule.
+
 ## 5.5.2
 
 - Update through the [existing procedure](ADOPTION.md#updating-the-methodology).

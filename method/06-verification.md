@@ -13,7 +13,8 @@ checks are defined by the profile and by the owners of the changed areas.
    [protected test baseline](#protected-test-baseline) when it applies.
 2. Run the fast checks of the affected parts: format, lint, types, build, tests.
    For a growing end-to-end suite, keep each scenario within its
-   [operation budget and time margin](#cost-and-stability-of-end-to-end-suites).
+   [operation budget](#cost-and-stability-of-end-to-end-suites) and report
+   its duration against the target ratio.
 3. Do the self-check.
 4. Submit the stable version for review on the subjects the risk requires.
 5. [Resolve review findings](#closing-review-findings) in one batch. After
@@ -167,58 +168,70 @@ duration approaches a fixed time limit, the limit also tests machine speed,
 and every new step or slower runner turns into a failure. Keep the margin by
 shortening scenarios. A higher limit, a faster runner, or another driver
 leaves the number of operations unchanged, so the failures return with the
-next growth. The profile records the suite's
-[starting values](../defaults/end-to-end-suites.md).
+next growth. The profile records the suite's values; the
+[defaults](../defaults/end-to-end-suites.md) give starting points.
 
 ### Keep the real path and move preparation out of it
 
 - Pass through the client and the stack only the steps the scenario
   verifies. Name the boundary or client capability that only this scenario
-  checks; verify a server rule already proven at a cheaper level there, not
+  checks. Verify a server rule already proven at a cheaper level there, not
   through the interface.
 - Create preconditions with a state builder: direct writes to the test
-  environment's database in one transaction, and sessions issued without the
-  sign-in form. Create only states the product can reach through its own
-  operations. Share the builders with server-level tests that run product
-  commands on the same states, so that a builder defect also fails there.
+  environment's data store in one transaction, and sessions issued without
+  the sign-in form. Create only states the product can reach through its own
+  operations. For each kind of built state, either let the builder call the
+  product's own write or validation path, or keep a server-level test that
+  reaches the same state through product operations and compares it with the
+  builder's output. As the [fixture rule](#limits-of-evidence) requires, the
+  builder prepares the start of a scenario and never performs the transition
+  under test.
+- Share the builders with server-level tests that run product commands on
+  the built states. A builder that breaks a product invariant then fails
+  there too.
 - Keep the real sign-in only where sign-in, sign-out, renewal, or an
   invitation is the subject of the scenario.
-- Prepare a state the builder cannot create through existing product
-  operations. Do not add control routes to the product for test setup: they
-  widen what a deployed build exposes.
-- Keep the real server and change delivery in this suite. A test double
-  proves the client against given responses; that is a cheaper
-  [client-level check](#limits-of-evidence), not a replacement for the path.
+- When the builder cannot create a state, prepare it through existing
+  product operations. Do not add control routes to the product for test
+  setup: they widen what a deployed build exposes.
+- Keep the real server and its delivery of changes to open clients in this
+  suite. A test double proves the client against given responses; that is a
+  cheaper [client-level check](#limits-of-evidence), not a replacement for
+  the path.
 
 ### Limit cost by operations
 
-- Count the operations a scenario sends to the system under test, for
-  example requests from all its client contexts except long-lived streams.
-  Fail the scenario when the count exceeds its budget. The count barely
-  depends on the machine, so the result is the same on a workstation, in CI,
-  and in a slow mode.
-- Apply one default budget to the whole suite, without exemptions by file.
-  A scenario that needs more declares its budget beside itself with the steps
-  that require it, so the declaration is visible in review. Derive the budget
-  from the larger of an ordinary and a slow run plus a margin: rereads driven
-  by time, such as session renewal, add operations on a slow environment.
+- Count the operations a scenario sends to the system under test, as the
+  profile defines them. Fail the scenario when the count exceeds its budget.
+  The count barely depends on the machine, so the result is the same on a
+  workstation, in CI, and in a slow mode, a run that delays every request by
+  a fixed amount.
+- Set one suite budget from a pilot and apply it to the whole suite, without
+  exemptions by file. A scenario that needs more declares its own budget
+  beside itself with the steps that require it, so the declaration is
+  visible in review. Derive a declared budget from the larger count of an
+  ordinary and a slow run plus a margin: rereads driven by time, such as
+  session renewal, add operations on a slow environment.
 - Set the time limit per test class and environment as a guard against
-  hangs. Do not raise it for a single scenario. Report each scenario's
-  duration. Use the ratio of its ordinary duration to the limit in the
-  slowest environment as a review signal, not an assertion: a failure by
-  time makes the result depend on the machine again.
+  hangs. Do not raise it for a single scenario: a raised limit hides the
+  growth in operations that the margin is meant to expose. Report each
+  scenario's duration. Use the target ratio, the ordinary duration divided by
+  the limit in the slowest environment, as a review signal, not an
+  assertion: a failure by time makes the result depend on the machine again.
 - When a scenario exceeds the target ratio or its budget, split independent
   assertions as in [run composition](#run-composition) or move the guarantee
-  to a cheaper level. A new failing check must replace each moved one.
+  to a cheaper level. Each moved check is replaced by a check at the new
+  level that fails on the same defect.
 
 ### Make product waits configurable
 
 When a scenario waits for a product interval, such as polling, a change
-check, or a retry delay, expose the interval as a setting with the accepted
+check, or a retry delay, make the interval a
+[policy setting](05-implementation.md#contracts-and-layers) with the accepted
 default and a short value for the test environment. Shorten it only after
-the cost of one tick no longer grows with its frequency. An expensive tick
-at a short interval moves the dependence on speed into the database or the
-server. Verify the default, an override, and rejection outside the bounds.
+the cost of one tick no longer grows with its frequency. An expensive tick at
+a short interval moves the dependence on speed into the data store or the
+server. In addition to the override, verify rejection outside the bounds.
 When an acceptance measurement depends on the interval, add the difference
 between the default and the test value, so the accepted limit is checked
 without weakening it.
@@ -226,23 +239,26 @@ without weakening it.
 ### Measure the cost of one operation
 
 Before changing limits, the driver, or the runner, measure what one
-operation costs in the test environment: statements per request, locks
-taken by reads, connections opened, and timers per statement. These costs
-are shared with production. Fix them in the product under the decisions of
-their owners. Record a basis for each limit of the test environment, such as
-a connection pool or a client limit. Make setup reconcile an existing
-environment with the declared values; otherwise an environment created
-earlier keeps the old limit.
+operation costs in the test environment. Examples are the queries per
+request, locks taken by reads, connections opened per request, and waits
+inside each statement. These costs are shared with production. Fix them in
+the product under the decisions of their owners. Record a basis for each
+limit of the test environment, such as a connection pool or a client limit.
+Make setup reconcile an existing environment with the declared values;
+otherwise an environment created earlier keeps the old limit.
 
 ### Keep a shared environment clean
 
-When scenarios and test groups share one environment, each scenario removes
-the unfinished records it leaves in bounded lists that other scenarios read,
-such as a queue that shows the oldest pending items. Remove them after a
-failure as well. Give a new list of this kind the same cleanup instead of a
-tolerance in the assertion. After loading fixtures in bulk into a fresh
-database, refresh the planner statistics before the tests: without them the
-first queries can be far slower in CI than on a long-lived environment.
+Shared bounded lists, such as a queue that shows the oldest pending items,
+are shared mutable state. Give them the
+[isolation or serialization](08-environments-and-operations.md#runtime-isolation)
+they need. In addition, each scenario removes the unfinished records it
+leaves in such lists, also after a failure, so that later runs still find
+their own records. Give a new list of this kind the same cleanup instead of
+a tolerance in the assertion. When the data store plans queries from
+statistics, refresh them after loading fixtures in bulk into a fresh store:
+without them the first queries can be far slower in CI than on a long-lived
+environment.
 
 ### Run the built candidate
 
@@ -250,40 +266,34 @@ In CI, build the candidate once and run the build, not a development server.
 Use the same test entry points as the development environment, so bindings,
 intervals, and change delivery match. Before relying on the build, run the
 full suite on it and fix each difference in the build or the fixtures without
-changing assertions. Size the runner for the whole stack: database, pooler,
-server runtime, browser, and test runner.
+changing assertions. Size the runner for every component of the stack that
+runs on it, such as the data store, the server runtime, the browser, and the
+test runner.
 
 ### Measure flakiness
 
 - From every shard report, record each scenario's first-attempt result and
-  duration and keep them for the profile's period. Identify a scenario by
-  file and titles, not by line number. Count a listed scenario without a
-  report as not passed on the first attempt.
-- Compute the first-attempt pass rate per scenario over recent candidates.
-  On a schedule, run the full suite with reduced resources, such as one CPU,
-  to find scenarios that depend on resources.
+  duration for the profile's period. Identify a scenario by file and titles,
+  not by line number. Count a listed scenario without a report as not passed
+  on the first attempt.
+- Compute the first-attempt pass rate per scenario over the profile's window
+  of candidate runs. On the profile's schedule, run the full suite with
+  reduced resources to find scenarios that depend on them.
 - Give each scenario below the target rate, or failing in the reduced run, an
-  owner and a fix deadline. Use a retry only to classify a failure. The
-  profile decides whether the [merge train](#verification-for-a-merge-train)
-  applies its flaky-test rule or requires every test to pass on the first
-  attempt. With many scenarios, a small failure rate each makes a green suite
-  unlikely, so measure the rate instead of hiding it behind retries.
+  owner and a fix deadline. Outside the train's flaky-test rule, use a retry
+  only to classify a failure. The profile records whether the
+  [merge train](#verification-for-a-merge-train) applies that rule or
+  requires every test to pass on the first attempt. With many scenarios,
+  even a small failure rate each makes a green suite unlikely, so measure the
+  rate instead of hiding it behind retries.
 
-### Distribute the work across runners
+### Report the shards
 
-- When runners have few cores, split independent work into parallel jobs
-  instead of raising parallelism inside one job. Keep work that needs the
-  same environment in one job.
-- When moving a command to another job, carry over each precondition that
-  earlier steps provided, such as generated code, a build read by later
-  checks, or tool setup. Prove the new layout on the route that executes the
-  moved jobs. A run whose classification skips those jobs proves nothing
-  about them.
-- Size the runner pool for the peak of concurrent jobs, including other
-  workflows the same event starts.
-- Report queue time, the duration of each shard, and the median and 90th
-  percentile of scenario durations. A growing queue means too few runners;
-  one growing shard, an uneven split; a growing sum, expensive scenarios.
+Report queue time, the duration of each shard, and the distribution of
+scenario durations, as the [defaults](../defaults/end-to-end-suites.md#run-record-and-report)
+list them. A growing queue means too few runners; one growing shard, an
+uneven split; a growing sum, expensive scenarios. Split CI work across
+jobs by the [pipeline rules](07-integration.md#pipeline-and-release).
 
 ## Verification for a merge train
 
@@ -337,6 +347,11 @@ For a train with targeted test replay, use the following budget and diagnosis:
 Retry an interrupted operation on the same candidate. Count a full-suite
 retry against the full-run budget. Record each actual attempt. Hold
 integration if the remaining budget cannot verify the required candidate.
+
+Targeted replay always applies the flaky-test rule. To require every test
+to pass on the first attempt instead, run the suite in project CI without
+retries, make its gate fail on a retried, missing or duplicate result, and
+verify that CI run as described above rather than replaying tests.
 
 Use the flaky-test rule only for this train suite. A failed mandatory build
 or test of the package that supplies the train still holds tool delivery.

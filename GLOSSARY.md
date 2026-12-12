@@ -44,7 +44,7 @@ Terms the methodology uses without explanation in the chapter text.
 | Skill | A package of agent instructions and templates for a kind of work | [Skills](method/15-skills.md) |
 | Slice (vertical slice) | A bounded useful result through all the necessary layers of the system | [Lifecycle](method/02-lifecycle.md#vertical-slice-and-specification) |
 | Stable ID | An unchanging identifier of an artifact or requirement used for references. Until merged into the integration branch, a new document's ID is provisional | [Documentation](method/13-artifacts-and-communication.md#identifiers) |
-| State builder | Test code that creates a scenario's preconditions directly in the test environment's database, limited to states the product can reach | [Verification](method/06-verification.md#cost-and-stability-of-end-to-end-suites) |
+| State builder | Test code that creates a scenario's preconditions directly in the test environment's data store, limited to states the product can reach | [Verification](method/06-verification.md#cost-and-stability-of-end-to-end-suites) |
 | Supersession | Replacing an accepted document with a new one while keeping the `supersedes` / `superseded_by` link | [Documentation](method/13-artifacts-and-communication.md#statuses-and-acceptance) |
 | Task state file | One compact local record of a task's authority, live work and next permitted action. The agent reads it with a fresh snapshot after interruption | [Recovery](method/12-agents.md#context-recovery) |
 | Test baseline | The tests and inputs accepted for checking observable behavior during a change | [Verification](method/06-verification.md#protected-test-baseline) |

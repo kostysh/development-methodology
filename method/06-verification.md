@@ -181,7 +181,8 @@ next growth. The profile records the suite's values; the
   environment's data store in one transaction, and sessions issued without
   the sign-in form. Create only states the product can reach through its own
   operations. For each kind of built state, either let the builder call the
-  product's own write or validation path, or keep a server-level test that
+  product's own write path, or a validation path that enforces the same
+  transitions, or keep a server-level test that
   reaches the same state through product operations and compares it with the
   builder's output. As the [fixture rule](#limits-of-evidence) requires, the
   builder prepares the start of a scenario and never performs the transition
@@ -264,7 +265,7 @@ environment.
 
 In CI, build the candidate once and run the build, not a development server.
 Use the same test entry points as the development environment, so bindings,
-intervals, and change delivery match. Before relying on the build, run the
+intervals, and delivery of changes to open clients match. Before relying on the build, run the
 full suite on it and fix each difference in the build or the fixtures without
 changing assertions. Size the runner for every component of the stack that
 runs on it, such as the data store, the server runtime, the browser, and the

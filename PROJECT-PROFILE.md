@@ -149,6 +149,7 @@ script as proof of success.
 | Protected test baseline, when adopted | Tool release and commands, hook host and version, required CI check | Test author, test owner and CI owner. Scope, trusted settings and baseline location | Accepted commit and manifest source, activation evidence, fallback before adoption |
 | Task recovery for agents | [Writer, snapshot, recovery and hook](defaults/task-recovery.md). Release and host: not set | Task state path, ignore rule, writer, positive line and byte limits: not set | Compaction, session interruption, long-run result and manual fallback: not verified |
 | Real integration and API | Not set | Not set | Not set |
+| End-to-end suite cost and stability, when it grows with the product | Budget counter, state builder, run record, reduced-resource run: not set | [Defaults](defaults/end-to-end-suites.md) or project values: budget, time limit and factor, target ratio, slowest environment, record period | First-attempt record, reduced-run report: not set |
 | UI: reproducible test and direct walkthrough | Not set | Not set | Not set |
 | Data: clean replay and upgrade | Not set | Not set | Not set |
 | Secrets, dependencies, workflow checks | Not set | Not set | Not set |

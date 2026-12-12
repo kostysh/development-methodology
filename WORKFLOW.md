@@ -73,6 +73,7 @@ No stage documents are created.
    [reconcile before resuming](method/12-agents.md#context-recovery).
    [05](method/05-implementation.md), [07](method/07-integration.md#isolation-and-preparation)
 9. **Checks and review**: fast checks, self-check, review by risk subjects,
+   [end-to-end suite budgets](method/06-verification.md#cost-and-stability-of-end-to-end-suites),
    [resolve findings](method/06-verification.md#closing-review-findings),
    then expensive runs on the stable candidate or the
    [enabled train](method/06-verification.md#verification-for-a-merge-train).

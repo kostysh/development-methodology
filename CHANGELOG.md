@@ -4,6 +4,29 @@ These entries are for a project that updates its copy of the package
 ([update procedure](ADOPTION.md#updating-the-methodology)). Each version
 states what requires action in the adopting project.
 
+## 5.6.0
+
+- New rules on the [cost and stability of end-to-end suites](method/06-verification.md#cost-and-stability-of-end-to-end-suites)
+  that drive the real stack and grow with the product. Scenarios keep the
+  real path and take their preconditions from a state builder that writes
+  only reachable states to the test database. An operation budget, not a
+  time limit, bounds a scenario's cost; the time limit guards against hangs.
+  Product intervals become settings with a short test value once one tick is
+  cheap. The rules also cover the cost of one operation, cleanup of shared
+  bounded lists, planner statistics after bulk fixtures, running the built
+  candidate in CI, a per-scenario first-attempt record with a
+  reduced-resource run, and splitting CI work across runners without losing
+  preconditions.
+- [Starting values](defaults/end-to-end-suites.md) for the budget, margins,
+  pilot, run record and report, and a profile row in
+  [Tools and checks](PROJECT-PROFILE.md#tools-and-checks).
+- Actions when updating from 5.5.x: if the project has such a suite, fill in
+  the new profile row and decide whether the merge train keeps its flaky-test
+  rule or requires every test to pass on the first attempt. Before migrating
+  the suite, run the pilot on one file. A project without such a suite marks
+  the row `not_applicable`. Retain the filled profile and the current
+  admission and checks. The companion's behavior is unchanged.
+
 ## 5.5.2
 
 - Update through the [existing procedure](ADOPTION.md#updating-the-methodology).

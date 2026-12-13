@@ -12,6 +12,11 @@ states, result, and applicable failures. Then choose the presentation,
 components, and visual direction. Similarity to someone else's screen is not
 a source of requirements.
 
+For a complex or repeated interaction, set a criterion before implementation
+for one scenario at a typical workload. Run it on an interactive prototype
+or the first working screen while the interface can still change, before
+integration. Use the [early verification path](14-learning-and-recovery.md#early-verifiable-path).
+
 Check four dimensions: structure, components/patterns, visual tokens, and the
 standard UX states. For a material change, map source, target, evidence, and
 disposition in the existing design handoff. The applicable loading, empty,
@@ -57,6 +62,8 @@ state. Tests wait for the causal observable of an action: a control, URL,
 response, or cache result. A random re-render, `sleep`, and an unrelated
 network request are not a reliable wait. Finish timers, listeners, DOM/cache,
 and unclosed async resources after each test.
+Use the [browser readiness check](06-verification.md#end-to-end-and-negative-acceptance)
+when adding or changing a wait.
 
 ## Proportionate UI evidence
 

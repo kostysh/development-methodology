@@ -12,8 +12,8 @@ fields are chosen in the [profile](../PROJECT-PROFILE.md).
    review route, and evidence for Done.
 3. Move the task to Ready when the executor does not need to invent material
    behavior.
-4. Maintain the status according to the [state model](#state-model); record a
-   block with an owner and a removal condition.
+4. Reconcile the [tracker state](#state-model) at start, return for rework
+   and handoff. Record a block with an owner and a removal condition.
 5. Before Done, reconcile requirements, evidence, dependencies, and the next owner.
 6. Make the tracker changes, then re-read them together and resolve
    discrepancies.
@@ -58,6 +58,12 @@ The profile may use other names with the same meaning. Work can become blocked
 from any state. Returning to Ready requires fresh confirmation that the
 blocker has been removed. A pause must not hide under active execution.
 
+If the project uses a separate issue and board, the executor checks board
+membership and adds the existing issue when authorized. At start or return
+for rework, check the equivalent of In progress. At handoff, check the
+equivalent of In review. Correct discrepancies within the assigned authority
+and re-read the changed state.
+
 ## Typed dependencies
 
 | Type | What it blocks | What may continue |
@@ -94,6 +100,8 @@ of acceptance for a shared race or a single record.
 A document PASS, closed children, and a green standalone test do not replace
 the parent's acceptance. Automatic closure on merge is not allowed if
 mandatory acceptance is still ahead; check the actual closing references.
+For example, check GitHub's `closingIssuesReferences` before an intermediate
+PR merges. The issue's Closed state and the board's Done state are separate.
 
 ## Closure reconciliation
 
@@ -105,11 +113,17 @@ as related or unrelated. An unrelated, properly recorded blocker does not
 prevent the current completion; a lost owner or false readiness requires
 correction.
 
-First perform the exact permitted set of changes to the issue, parent,
-statuses, and links. After the last external mutation, re-read them together:
-final states, dependency types, evidence, and the next step must be
-consistent. Fixing a discrepancy requires a new final read. Do not present a
-successful command or an old snapshot as a completed reconciliation.
+After acceptance and any required integration, the person responsible for
+closure makes the permitted corrections to the issue, parent, board states
+and links. After the last external mutation, re-read the final states,
+dependency types, evidence and next step together. Correct discrepancies
+and repeat the read. Keep it with the acceptance evidence in the same
+closure record.
+
+If the assignment ends earlier, record the remaining action, its trigger and
+the agreed recipient. Refer an unassigned handoff to the area owner and
+complete the [future-owner handoff](#typed-dependencies) before closing the
+obligation.
 
 If the last child is closed, separately check the parent and its own
 acceptance. Do not close it automatically by the number of children.

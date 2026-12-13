@@ -13,15 +13,22 @@ Rules: [verification](../method/06-verification.md),
 - Coverage actually checked: `{{COVERAGE}}`.
 - Limitations and unknowns: `{{LIMITS}}`.
 
-| ID / severity | Locator | Violated contract | Observation and impact | Required fix | Evidence / status |
+| ID / severity / type | Locator | Violated contract | Observation and impact | Required fix or disposition | Evidence / status |
 | --- | --- | --- | --- | --- | --- |
-| `{{FINDING}}` | `{{LOCATION}}` | `{{CONTRACT}}` | `{{IMPACT}}` | `{{ACTION}}` | `{{EVIDENCE}}` |
+| `{{FINDING / SEVERITY / TYPE}}` | `{{LOCATION}}` | `{{CONTRACT}}` | `{{IMPACT}}` | `{{ACTION}}` | `{{EVIDENCE}}` |
 
 Verdict: `{{PASS_FAIL_BLOCKED_WITH_BOUNDARY}}`.
 
+Use the [finding types and closure rules](../method/06-verification.md#closing-review-findings).
+Record closure evidence and any evidence-backed objection and disposition in
+the existing finding row.
+
 A primary review requires the full claimed coverage. For a delta review, name
-the unchanged, previously checked evidence of exactly this subject and the new
-area. A PASS on another subject does not replace this subject's own check.
+the prior and current stable snapshots and link the original findings, fix
+commits, delta diff, and check results. Identify the unchanged evidence
+carried forward for this subject and the coverage of the new or previously
+missing area. A PASS on another subject does not replace this subject's own
+check.
 For a formal plan, give a separate verdict for each subject from the
 [planning rules](../method/03-planning.md).
 
@@ -29,11 +36,12 @@ For a formal plan, give a separate verdict for each subject from the
 
 - Question, time slice, and targeted/full mode: `{{SCOPE}}`.
 - Source universe, availability, exclusions: `{{SOURCES}}`.
+- Computed summary, reporting window, missing metrics: `{{SUMMARY}}`.
 - Established sequence of material events: `{{TIMELINE}}`.
 - What is an observation, a hypothesis, and a proven cause: `{{CAUSALITY}}`.
 - Earlier measures and their actual state with the owner: `{{PRIOR_FIXES}}`.
 
-| Problem ID | Primary events/evidence | Cause and confidence | Measure already taken | Remaining recommendation / disposition | Owner / acceptance / trigger |
+| Problem ID and linked repeats | Primary events/evidence | Cause, layer and confidence | Measure already taken | Remaining recommendation / disposition | Owner / control / acceptance |
 | --- | --- | --- | --- | --- | --- |
 | `{{PROBLEM}}` | `{{EVENTS}}` | `{{CAUSE}}` | `{{PRIOR_ACTION}}` | `{{RECOMMENDATION}}` | `{{OWNERSHIP}}` |
 
@@ -46,6 +54,7 @@ targeted case, a separate JSON/registry is not required.
 - Separate permission to create tasks / implement measures: `{{ACTION_AUTHORITY}}`.
 - Check for duplicates and the final readback: `{{TRACKING_RECONCILIATION}}`.
 - Next comparable work and the effectiveness criterion: `{{EFFECTIVENESS_CHECK}}`.
+- Resolved control, expected zero, observed value and coverage: `{{CONTROL}}`.
 
 An accepted report does not mean permission for external mutations and does
 not prove the effectiveness of the proposed measure.

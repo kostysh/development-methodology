@@ -13,8 +13,12 @@ explicitly, not as its PASS.
 4. Open a PR with the problem, result, risk, links, and evidence.
 5. Before merge, check base, head, conflicts, checks, findings, approvals,
    and the uniqueness of new IDs.
-6. Merge according to the profile and re-read the PR, the final commit, and
-   the branches.
+6. Use the integration route in the profile. If the [merge train](#merge-train)
+   is enabled, submit the exact revision under the selected admission rule.
+   Correct a returned revision on its editable task branch and obtain fresh
+   admission. The train verifies the applicable checks on the combined
+   candidate and continues with independent work. Re-read the PR, final
+   commit and branches after integration.
 7. After deploy, check the actually deployed revision.
 8. Finish your own resources and synchronize the main checkout.
 
@@ -83,6 +87,99 @@ them into one candidate: one rebase, one expensive run on the combined tree.
 On failure, the candidate is split by task to find the cause. Tasks with
 incompatible migrations do not go into one batch.
 
+## Merge train
+
+The integration owner may select a train at adoption. A growing queue,
+repeated rebases and expensive checks are reasons to select it. Record the
+owner's basis in the profile. Follow the [commissioning checks](../ADOPTION.md#commission-the-merge-train)
+before enabling the writer. Other projects use the [integration queue](#integration-queue).
+
+Use the identity authorized in the profile. A service identity can limit
+provider permissions. A project may instead commission an existing owner
+session for a scheduled test integration. The provider records its actions
+as the owner. Constrain the command, triggers and test environment to the
+authorized target, and keep the owner's credentials away from candidate code.
+Select server-enforced exclusive writes when available. Where the host cannot
+enforce them, the owner may assign writes to the train by convention.
+Record this choice and the independently verified starting revision. On
+every run compare the observed branch with the last verified revision.
+An unexpected change stops integration and deployment for investigation.
+Accounts with repository write access can still change the branch directly.
+
+Agents submit the exact checked revision. For a single-PR documentation fast
+path, the same writer uses fast checks for a PR whose
+entire delta matches the approved paths. It waits for an active train to finish, then takes
+the same lock. It reconciles any unresolved write and rechecks the current
+base, PR head, and applicable gates before integrating.
+
+1. **Admit.** The train owns the queue. If the project uses a queue label, the train manages it. Require
+   [per-task verification](06-verification.md#verification-for-a-merge-train),
+   including the independent audit verdict on the current PR base and head
+   by default. For ordinary PRs to the primary branch, the profile can use
+   Ready admission. The author finishes the applicable checks before marking
+   the PR ready. The train selects open, non-draft PRs from the same repository.
+   Check for conflicts and verify the submitted head and source ref.
+   Use immutable submission refs when the host enforces them. Otherwise
+   check the ref against the reviewed commit again before publication and
+   read back the PR after publication. A changed head requires fresh evidence.
+   For a change to protected verification or approval rules, collect the
+   owner's decision for that revision in advance. If the decision is pending,
+   hold that PR and its dependants. When protected paths are excluded from
+   automatic integration, require separate authority for their manual route.
+   Continue with the other admitted PRs.
+2. **Start and recover.** Try the shared lock without waiting. Record an
+   overlap as a skip and exit. An urgent single-PR run needs operator
+   authorization and takes the same lock. After acquiring it, reconcile
+   any interrupted run, clean up its owned resources, and, if a prior
+   merge left the configured test environment behind, deploy the verified
+   candidate and read it back before proceeding. On an empty
+   queue, exit before allocating run resources. Enforce the profile timeout
+   across the run, including diagnosis, and record a timeout as an incident.
+3. **Assemble.** Take ready PRs in queue order up to the profile's limits
+   for total PRs and migration PRs. Record the current integration branch
+   OID and the exact PR heads. Assemble them in order on that fresh base.
+   Return a conflicting PR to its owner for resolution. A dependent PR
+   travels with its ready parent and leaves with it if the parent is
+   excluded. If the profile selects separate documentation and code batches,
+   take eligible documentation first, then refresh the base, heads and
+   dependencies before selecting code. Hold a document until its
+   prerequisite is integrated or it can join an authorized, verified
+   combined batch. Freeze the first candidate, `C0`.
+4. **Verify.** Run the [expensive suite and bounded diagnosis](06-verification.md#verification-for-a-merge-train).
+   Integrate only an accepted candidate. Return an excluded PR with the
+   reason, failed test when applicable, run ID and log locator. A fix
+   goes on the editable task branch. Close the returned submission, create a
+   fresh exact-revision submission for the same task and repeat admission on its
+   new head. Preserve dependencies by task identity. Update a dependent
+   submission when its code changes or its project uses PR-number dependencies. The fix
+   follows the [type (a) route](06-verification.md#closing-review-findings)
+   for a reproducible defect. Count an exclusion as a
+   [fix and check cycle](14-learning-and-recovery.md#limit-on-a-chain-of-fixes).
+   A second exclusion for the same cause stops the task for the operator.
+5. **Integrate and read back.** Recheck admission, source refs, dependency
+   records and applicable gates. Rebuild and verify when the base or
+   composition changes. Fast-forward the branch to the tested commit only if the remote
+   branch still has the expected OID. Hold the update if any check is stale.
+   Verify the actual branch OID and tree and confirm the included PRs are
+   marked merged and the excluded PRs remain out. Reconcile an uncertain
+   write before retrying. Deploy to the test environment within the
+   authority recorded in the profile and read back the deployed revision
+   when required. Production needs a separate operator decision and the
+   tree that passed the train.
+6. **Report.** Record each run using the
+   [report form](../defaults/merge-train.md#run-report). Put pending decisions
+   first and use a consolidated summary when the project has a reporting window.
+   In an authorized PR channel, give each considered and held PR a factual
+   reason, a next step and a reference to the relevant check or dependency.
+   If a shared candidate fails without an identified cause, report the
+   candidate's result for each affected PR. Record the intent before sending
+   and confirm the permalink after sending. Resume pending delivery after
+   reading back uncertain results. A delivery problem leaves independent
+   integration available.
+
+The [profile](../PROJECT-PROFILE.md#merge-train) and
+[GitHub default](../defaults/merge-train.md) specify the runner and controls.
+
 ## Pipeline and release
 
 Build checks according to the actual consequences of the change.
@@ -90,6 +187,22 @@ Documentation-only work must not start a database or an application release
 without a dependency. A skipped job counts as acceptable only under an
 explicit scope rule; a vanished job or an unknown outcome is not equal to a
 permitted skip.
+
+If the profile reuses exact candidate evidence and suppresses duplicate
+checks after integration, verify coverage of every permitted write route
+before the write. Confirm that the same revision does not run the duplicate
+set and that mandatory postconditions still run, including scheduled scans,
+manual checks and protected baseline verification where applicable. Keep
+production separately authorized.
+
+When runners have few cores, split independent work into parallel jobs
+instead of raising parallelism inside one job, and keep work that needs the
+same environment in one job. When moving a command to another job, carry
+over each precondition that earlier steps provided, such as generated code,
+a build that later checks read, or tool setup. Prove the new layout on a run
+whose scope rule executes the moved jobs: a run that skips them proves
+nothing about them. Size the runner pool for the peak of concurrent jobs,
+including other workflows the same event starts.
 
 If a privileged release is needed, separate verification of the untrusted
 candidate from publication: minimal permissions, a verified source, identity

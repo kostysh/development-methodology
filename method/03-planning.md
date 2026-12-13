@@ -34,6 +34,12 @@ The [task and plan template](../templates/work-item-and-plan.md) records:
 - local, CI, and post-release checks without substituting one for another;
 - an explicitly deferred obligation, its owner, and the return event.
 
+When the [test baseline applies](02-lifecycle.md#when-a-test-baseline-applies),
+make its preparation the first execution step after specification. Name the
+independent author and the [baseline evidence](06-verification.md#protected-test-baseline)
+that allows dependent implementation to start. Outside formal planning,
+record the step and dependency in the task.
+
 A separate local rerun after integration must establish a new fact: changed
 code/conditions, a new defect, or missing mandatory evidence. A new SHA by
 itself does not require repeating an unchanged local check. This does not
@@ -86,18 +92,22 @@ an external effect), before a material unresolved choice, and where the owner
 has explicitly required it.
 Do not add new stops for optional questions.
 
+An adopted [merge train](07-integration.md#merge-train) can integrate to
+its protected branch under its accepted authority without a hard stop for
+each merge. Keep hard stops for production, migrations on environments with
+real data, external effects, and any other action the owner reserved.
+
 Before a hard stop, finish the permitted scope, self-check, applicable checks,
 saving the work, and cleanup. If a local commit without push was agreed, make
 exactly that. Preparing a result does not authorize publishing it. Approval of
 one stage does not cancel later stops.
 
-The [checkpoint report](../templates/handoff-and-recovery.md) contains the
-result, `accepted now`, `not accepted`, `blocking decision`,
-`next autonomous action`, key decisions and consequences, evidence, and the
-state needed to continue. For a hard stop the next autonomous action is `none`
-until the named decision.
+Save the [checkpoint report](../templates/checkpoint-report.md) for the
+operator or next owner in the task or PR. Give the result, accepted and open
+work, evidence, key decisions, consequences and next permitted action. At a
+hard stop that action is `none` until the named decision.
 
-The recovery summary names the task/source, time, repository/worktree/branch,
-HEAD/base, dirty state, external IDs/statuses, the last accepted stage, and
-the next step. It is a snapshot: after an interruption, mutable values are
-re-read. The operator must not replace the author's own check of the result.
+Keep the [task state file](../templates/task-state.md) current for the agent.
+On interruption, use it with a fresh snapshot under
+[context recovery](12-agents.md#context-recovery). The executor remains
+responsible for checking the result.

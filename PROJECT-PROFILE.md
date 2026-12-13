@@ -16,7 +16,7 @@ reason; `unknown` blocks only the actions that depend on the missing decision.
 | Accepted sources, priorities, and procedure for changing the baseline | Not set |
 | Languages of communication, project prose, UI, API text, emails | Not set |
 | Original language of quotes and immutable technical identifiers | Preserved |
-| Methodology version, adoption decision, date, and owner | Not set |
+| Active methodology guide, adoption decision, date, and owner | Not set |
 
 ## Authority and stops
 
@@ -39,11 +39,40 @@ reason; `unknown` blocks only the actions that depend on the missing decision.
 | Source isolation; task worktree or an accepted equivalent | Not set |
 | Branch names, commit style, PR, and history rules | Not set |
 | Required live protection/checks/reviews and how to read them | Not set |
+| Protected CI and test-inventory paths, external inventory digest and decision source, enforcing actor or branch check | Not set |
 | Integration method and proof of the final commit/tree | Not set |
 | Execution tracker; where the requirements owner's decisions live | Not set |
 | Mapping of local statuses to the task model | Not set |
 | Location of requirements, decisions, specs, plans, and evidence | See [Documentation and artifacts](#documentation-and-artifacts) |
 | Permitted exceptions and their review dates | No accepted exceptions |
+
+## Merge train
+
+Fill in this section only for the [conditional practice](method/07-integration.md#merge-train).
+Use the [GitHub default](defaults/merge-train.md) when it fits the project.
+
+| Setting | Project value |
+| --- | --- |
+| Activation decision, owner and reason, including measured demand where available | Not set |
+| Integration branch, writer identity and branch policy. For enforced writes, record the ruleset evidence. For a private Free repository, record the approved initial commit, owner accepting direct-write risk and incident recovery owner. | Not set |
+| Exact revision submission branch pattern, task keys, dependencies and retention of closed refs | Not set |
+| Expected PR author ID if restricted, independent reviewer, App bot user ID or human review publisher | Not set |
+| Independent review channel and source of dependency records used by the scheduled agent | Not set |
+| Owner-session admission. Keep independent PASS by default. If using [Ready admission](defaults/owner-gh-train.md#choose-admission-for-ordinary-prs) for ordinary default-branch PRs, record that choice and the dependency source. | Independent PASS |
+| Trusted check publishers, approved control revisions for integration and default branches, candidate workflow IDs, Git blobs, required jobs and steps | Not set |
+| Owner-session login, private operator directory, protected paths, authorized test deployment trigger and production isolation evidence, if selected | Not set |
+| Trusted train package and version, runner, lock and status sources | Not set |
+| Expensive suite, approved temporary resource types and test environment, if applicable | Not set |
+| Scheduled Codex chat or opt-in fallback, owner, allowed commands, receiver if used, and unattended permissions | Not set |
+| Schedule cadence and time zone, start window or UTC slots and grace period if applicable, evidence of an actual scheduled start | Not set |
+| Maximum run duration and how the trusted runner renews its access | Not set |
+| PR limit `N`, migration PR limit, and full-suite run budget | Not set |
+| Recurrence window `M` in days | Not set |
+| Retry policy: the flaky-test rule with targeted replay, or [first attempt through project CI](method/06-verification.md#verification-for-a-merge-train) | Flaky-test rule |
+| Paths eligible for the documentation-only route. For [owner candidate scope](defaults/owner-gh-train.md#select-checks-from-the-contribution), record the approved path policy, unconditional and scope-specific jobs, and whether a joint batch is allowed. | Not set |
+| Applicable [protected baseline controller and pair readback](defaults/owner-gh-train.md#require-protected-baseline-results) | Not set |
+| Authorized [hold channel](defaults/owner-gh-train.md#deliver-hold-comments), writer and retained decision record | Run report |
+| Commissioning evidence, dry-run evidence where supported, metrics source and report location | Not set |
 
 ## Documentation and artifacts
 
@@ -86,9 +115,9 @@ install commands are in [defaults/skills.md](defaults/skills.md).
 | Setting | Value |
 | --- | --- |
 | Source | `https://github.com/kostysh/skills` |
-| Installation method: CLI `@kostysh/skills` or clone | Not set |
+| Installation method and catalog | Pinned release archives, selection not set |
 | Location: project directory (`.claude/skills`, `.agents/skills`) or global | Not set |
-| Release tag or commit | Not set |
+| Release tag or commit for each selected set | Not set |
 | Who authorizes installation and updates | Not set |
 | Date and method of verifying that the agent sees the skills | Not set |
 
@@ -99,10 +128,11 @@ install commands are in [defaults/skills.md](defaults/skills.md).
 | Architecture | `architecture-engineer` | Not set | Not set |
 | Delivery | `delivery-planner` | Not set | Not set |
 | Specification | `spec-engineer` | Not set | Not set |
+| Coordination of complex tasks and batches | `orchestrator` | Not set | Not set |
 | Implementation | `implementation-discipline`, `git-engineer`, stack skills | Not set | Not set |
 | Code and conformance review | `code-reviewer`, `spec-conformance-reviewer` | Not set | Not set |
 | Security and privacy review | `security-reviewer`, `gdpr-compliance` | Not set | Not set |
-| UI | `web-ux-engineer`, `frontend-design`, `web-ui-reviewer`, `pencil-dev` | Not set | Not set |
+| UI | `web-ux-engineer`, `frontend-design`, `web-ui-reviewer` | Not set | Not set |
 | Documentation | `documentation` | Not set | Not set |
 | Retrospective | `retrospective-analysis` | Not set | Not set |
 
@@ -117,7 +147,10 @@ script as proof of success.
 | --- | --- | --- | --- |
 | Format, lint, types, build | Not set | Not set | Not set |
 | Unit and component | Not set | Not set | Not set |
+| Protected test baseline, when adopted | Tool release and commands, hook host and version, required CI check | Test author, test owner and CI owner. Scope, trusted settings and baseline location | Accepted commit and manifest source, activation evidence, fallback before adoption |
+| Task recovery for agents | [Writer, snapshot, recovery and hook](defaults/task-recovery.md). Release and host: not set | Task state path, ignore rule, writer, positive line and byte limits: not set | Compaction, session interruption, long-run result and manual fallback: not verified |
 | Real integration and API | Not set | Not set | Not set |
+| End-to-end suite cost and stability, when it grows with the product | Budget counter, state builder and its reachability check, run record, reduced-resource run: not set | [Defaults](defaults/end-to-end-suites.md) or project values: counted operations, suite budget, slow mode, time limit and factor, target ratio, slowest environment, test values of product intervals, record period, rate window and target, reduced-run schedule | First-attempt record, reduced-run report: not set |
 | UI: reproducible test and direct walkthrough | Not set | Not set | Not set |
 | Data: clean replay and upgrade | Not set | Not set | Not set |
 | Secrets, dependencies, workflow checks | Not set | Not set | Not set |
@@ -137,6 +170,13 @@ For each environment needed, fill in the
 Separately set the resource owner, data isolation, origin/target identity,
 CPU/RAM/disk admission, deadlines, retry limits, how results are stored,
 cleanup, and recovery after loss of control.
+
+For checks that share mutable state, name the resource, the runners that
+reach it, the isolation or lock they use, and its owner.
+
+For recovery, identify each applicable resource type, its authoritative
+ownership and lease record, and where to retrieve retained run output and
+exit status. Connect only the task, PR and CI identities the project uses.
 
 Keep the secret/config inventory with the environment owner. The profile
 needs links and the names of secret classes, but not values and not user
@@ -159,16 +199,26 @@ credentials.
 
 ## Process metrics
 
-Baseline values are taken on the adoption trial task and serve as the basis
-for the [effectiveness check](method/14-learning-and-recovery.md#effectiveness-check).
+Use the [adoption procedure](ADOPTION.md#7-accept-the-profile) to establish the
+baseline before collection. Record comparable trial results for the
+[effectiveness check](method/14-learning-and-recovery.md#effectiveness-check).
+
+| Measurement setting | Project value |
+| --- | --- |
+| Evidence owner, approved inputs, local collection and summary access | Not set |
+| Task, audit and development-log locations; task key and worktree mapping | Not set |
+| Agent interfaces and versions in use; verified event sources and gaps | Not set |
+| Baseline dates, task selection and count; first observation if history is unavailable | Not set |
 
 | Metric | Measurement method | Baseline value and date |
 | --- | --- | --- |
 | Time from Ready to Done | Not set | Not set |
+| Execution start to acceptance; operator, agent, machine and unexplained time | Not set | Not set |
 | Review rounds per task | Not set | Not set |
 | Share of work after the first review | Not set | Not set |
 | Time waiting for the owner | Not set | Not set |
 | Duration of mandatory checks | Not set | Not set |
+| Corrective follow-ups within seven days of merge, with open windows identified | Not set | Not set |
 
 ## Roles and independence
 
@@ -180,8 +230,12 @@ to people, teams, or [skills](#skills). The rules for the modes are in
 | --- | --- |
 | Mode: `solo` or `team` | Not set |
 | Owner and deputy per role: product, architecture, delivery, specification, review, integration | Not set |
+| Independent test author, test owner, and owners of baseline replacements, where applicable | Not set |
 | Owner response time per class of decisions | Not set |
 | Safe default when there is no response in time, per class of decisions | None — the decision waits for the owner or deputy |
+| Solo class for an unspecified UI detail matching an established screen, authoritative example, permitted choice, merge before confirmation | Unselected |
+| Solo class for generic error wording, authoritative example, permitted choice, merge before confirmation | Unselected |
+| Additional exclusions, cap, decision owner, conversation and source reference for replies, existing independent publication check | Not set. See [setup](defaults/solo-decisions.md) |
 | Who resolves disputes between author and reviewer | Not set |
 
 For AI, state the actually supported models/reasoning levels, permitted

@@ -33,6 +33,10 @@ used it. The availability of a skill does not require a separate agent or an
 additional audit. A conflict with a direct assignment is resolved by the
 instruction hierarchy, not by the executor's convenience.
 
+For complex development or a group of related tasks, use the profile's
+coordination skill when the work needs help with sequencing, delegation or
+integration.
+
 ## Team composition
 
 The working mode is set in the [profile](../PROJECT-PROFILE.md#roles-and-independence).
@@ -41,8 +45,14 @@ The working mode is set in the [profile](../PROJECT-PROFILE.md#roles-and-indepen
 owner. Review independence is ensured by a separate executor or agent context
 without the author's history. The owner may accept a document prepared by an
 agent on the owner's instruction; the acceptance is recorded in the usual way.
-If the owner is unavailable, work that requires the owner's decision waits;
-the rest of the permitted work continues.
+The owner may delegate reversible decision classes and set a pending limit.
+The agent checks the class, its exclusions and the limit before acting.
+When a choice falls outside that authority, ask the owner in the project
+conversation and continue independent work. Record the owner's answer with
+its message reference. If the owner changes a choice, update the affected
+work and verify the revision. The publisher uses the project's existing
+independent approval or protected check when publication requires it.
+[Decision register and examples](../defaults/solo-decisions.md).
 
 **`team`** — several people. For each role the profile names an owner, a
 deputy, and a response time. Rules:
@@ -81,6 +91,24 @@ not inherit the author's reasoning history; the auditor reads the primary
 sources independently. Passing on the author's full chat is not an
 independent review.
 
+If a subtask will take a long time or would be costly to repeat, include
+the exact, stable path to a short, private local note in the delegation package.
+The coordinator keeps the assignment and path in the existing task record
+or its own task state so it can resend them if needed. Grant the helper
+write access to the note within its assigned scope. The helper is its sole
+writer. For a short subtask that is cheap to repeat, the usual reply is
+sufficient. If it grows, agree on the path before starting the costly step.
+
+At the start, the helper records where to begin. Update the note after a
+material step and before a long operation. Record the last verified result
+with its revision or evidence link, any pending operation, where to check
+its outcome, and the next permitted step. After compaction or interruption, the helper takes the path
+from the retained package, reads the note and checks its facts against the
+worktree or operation record. Resume from the verified result. Check the
+outcome of a pending run before deciding whether a retry is needed. If the
+note is missing or stale, recover what can be verified and ask the coordinator about
+any remaining gap before taking a step that depends on it.
+
 ## Ownership and parallelism
 
 The coordinator owns the scope, sequencing decisions, integration,
@@ -89,6 +117,12 @@ publish, merge, stop other people's resources, or extend the task without a
 separate basis. Nested delegation counts toward the overall limit and is
 permitted only according to the profile; it does not serve as a way around
 restrictions.
+
+With a [merge train](07-integration.md#merge-train), the coordinator submits
+ready PRs for admission and reconciles the integration readback. The train
+owns updates to the queue and authorized integration branch. A diagnostic agent reads
+failed-test and log summaries and writes its causal analysis for the report.
+It may suggest which PR to check first. Test results determine any exclusion.
 
 Writing executors have non-overlapping write sets or an explicit sequence.
 Shared contracts, the lockfile, migrations, CI, the methodology, and a single
@@ -124,18 +158,32 @@ agent, honestly record the observed terminal state and the limitations.
 
 ## Context recovery
 
-Before a handoff, a hard stop, or the end of a stage, save a compact
-[handoff](../templates/handoff-and-recovery.md): decisions, sources, exact
-refs, states, evidence, unfinished operations, and the next permitted step.
+### Steps
 
-After a crash/compaction, first re-read the last material assignments and the
-handoff, then check the listed mutable surfaces. A summary helps find facts
-but does not replace them. If the history or the necessary state is
-unavailable, name the specific gap; do not infer permission from an
-assumption.
-
-If the state matches, continue from the stated step without rediscovering all
-the accepted sources. A discrepancy makes the affected part stale, and it
-must be restored before any mutation. A new message usually refines the
-current goal; an accompanying question does not cancel the remaining
-permitted work.
+1. At a plan-step boundary, before a long run, handoff or hard stop, and at
+   stage end, replace the task's local [state file](../templates/task-state.md).
+   Record the source, current authority, last operator instruction, current
+   and next permitted steps, blockers and outstanding operations. Before
+   a long run, arrange to retain its identity, revision, output and exit
+   status across a session loss. Move completed checks to the development log
+   and accepted decisions to their [owning document](13-artifacts-and-communication.md).
+2. Keep one compact task state file outside task commits. When work is
+   delegated, the coordinator is its sole writer. A helper assigned a
+   [local note](#delegation-package) uses it to resume its own work. For the shared task state, use the
+   [configured writer, line and byte limits](../defaults/task-recovery.md). If the
+   write is too large, move closed items to their owners and retry. A session
+   normally follows one task. On a switch save the old state, load the new
+   task's state and record the switch using the project's metrics procedure.
+3. After compaction, interruption or a session change, **reconcile first**.
+   Read the task state and a fresh snapshot of the worktree, refs, publication,
+   CI and owned operations. Read operator instructions received since the
+   saved locator. If the hook fails, use the manual recovery procedure in
+   the [setup guide](../defaults/task-recovery.md#manual-recovery). If the
+   state is missing, oversized or stale, recover the affected facts from
+   their owners and hold only work that depends on them.
+4. Once the task and revision agree, inspect retained output and the exit
+   record of any finished operation. Resume at the first permitted step.
+   Keep a result tied to the revision it exercised. Report missing outcomes
+   and retain hard stops. A new operator message can refine the assignment.
+   Record checkpoint and closure results for the operator in the separate
+   [checkpoint report](../templates/checkpoint-report.md).

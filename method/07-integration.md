@@ -11,6 +11,8 @@ explicitly, not as its PASS.
 2. Add only your own paths to a commit; review the staged diff.
 3. Run the mandatory local checks before push.
 4. Open a PR with the problem, result, risk, links, and evidence.
+   For a substantial CI optimization, [compare full runs](#verify-a-ci-speedup)
+   before integration.
 5. Before merge, check base, head, conflicts, checks, findings, approvals,
    and the uniqueness of new IDs.
 6. Use the integration route in the profile. If the [merge train](#merge-train)
@@ -195,15 +197,6 @@ set and that mandatory postconditions still run, including scheduled scans,
 manual checks and protected baseline verification where applicable. Keep
 production separately authorized.
 
-When runners have few cores, split independent work into parallel jobs
-instead of raising parallelism inside one job, and keep work that needs the
-same environment in one job. When moving a command to another job, carry
-over each precondition that earlier steps provided, such as generated code,
-a build that later checks read, or tool setup. Prove the new layout on a run
-whose scope rule executes the moved jobs: a run that skips them proves
-nothing about them. Size the runner pool for the peak of concurrent jobs,
-including other workflows the same event starts.
-
 If a privileged release is needed, separate verification of the untrusted
 candidate from publication: minimal permissions, a verified source, identity
 of the build artifact, no running of candidate scripts with release secrets.
@@ -221,6 +214,58 @@ the failure class. Distinguish a product assertion, a test defect, runner
 startup, cleanup, and a network/runtime interruption. A fix is verified by a
 replacement run of the changed candidate. Details of retry limits are in
 [diagnostics](14-learning-and-recovery.md).
+
+### Trace the CI critical path
+
+Work back from the final required result to the workflow start. Use job
+dependencies and timestamps to separate waits for prerequisites and
+runners from checkout, setup, installation, tests and final verification.
+The last job to finish may have started late. Shortening a job that
+finishes before its peers may leave the wait unchanged.
+
+Remove unnecessary dependencies and repeated setup first. Use spare runner
+capacity and balance groups by measured duration. On runners with few
+cores, split independent work across jobs. Keep steps that share a live
+environment together. Before adding workers or shards, measure under
+comparable CPU and memory limits. Allow for peak demand from all workflows
+the event starts.
+
+Move each command with its prerequisites, including tools, generated code
+and build outputs. When launching commands together, wait for every child
+and fail the job if any command fails. Verify the layout on an event that
+runs the affected jobs and [check distributed results](06-verification.md#verify-distributed-tests)
+when splitting tests.
+
+### Cache CI inputs safely
+
+Cache reusable inputs such as tool archives and dependency downloads.
+Key them by platform, architecture, tool versions and the manifests,
+lockfiles and settings that determine their contents. Restrict writes to
+trusted producers. Keep untrusted jobs from populating caches used by
+privileged jobs. Exclude secrets, mutable databases and test results from
+shared caches.
+
+Verify downloaded and restored tools against trusted pinned checksums or
+equivalent integrity evidence before use. A miss must allow a clean setup
+with the pinned versions. A hit must preserve the locked install, build
+policy and [dependency checks](05-implementation.md#dependencies-and-tools).
+Confirm the actual restored key in each affected job. When changing the
+cache, also exercise a cold start and report it separately.
+
+### Verify a CI speedup
+
+For a substantial optimization, compare repeated full runs of the baseline
+and candidate. Match the event, selected checks, runner resources and cache
+conditions except for the change under test. Record revisions and run links
+in the PR. Reuse comparable runs where available. The
+[comparison procedure](../defaults/controls.md#compare-ci-runs) gives a
+starting sample. Ordinary changes keep their usual checks.
+
+Compare elapsed time through the final required result, first-attempt
+pass rates and total runner time separately. A shorter wait can consume more
+runner time. Include failures and explain scope differences. Verify the
+same cases, assertions, isolation and failure detection. If the gain falls
+within normal variation, collect more evidence or keep the simpler setup.
 
 ## Confirming the result
 

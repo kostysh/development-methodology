@@ -12,6 +12,8 @@ checks are defined by the profile and by the owners of the changed areas.
    show the sensitivity of at least one test. Prepare the
    [protected test baseline](#protected-test-baseline) when it applies.
 2. Run the fast checks of the affected parts: format, lint, types, build, tests.
+   When adding or moving tests, [isolate their state](#design-independent-tests).
+   When splitting a suite, [verify the distributed results](#verify-distributed-tests).
    For a growing end-to-end suite, keep each scenario within its
    [operation budget](#cost-and-stability-of-end-to-end-suites) and report
    its duration against the target ratio.
@@ -135,28 +137,66 @@ Permanent CI includes the invariants and behavior that will remain supported.
 If an old state is no longer supported, do not run its one-off acceptance in
 every future release without another reason.
 
-For a sharded suite, compare executed test identities across the shards
-with the trusted test inventory. Require all expected cases and detect
-missing, duplicate and unexpected cases. Apply the project's explicit skip
-and retry rules. Exercise a missing shard and a duplicate result.
-
-Use the cheapest check that covers the claimed boundary. Keep a real
-browser where the claim depends on it. If diagnosis shows that a composite
-test exhausts its deadline, split independent assertions into scenarios
-that keep the guarantees and real boundaries of the original path.
-
 After the last edit, confirm the terminal results of the checks affected by
 that edit. For an unaffected check, name the basis for carrying over the
 earlier result: what changed and why the check does not depend on it. Without
 a basis the check is repeated. A changed assertion must actually run on the
 final candidate. One stable set is enough; a repeat is needed on a delta, a
 failure, a new falsifier, an unverified risk, or a mandatory requirement.
-Name the reason.
+Name the reason. Keep repeated measurements for a
+[CI comparison](07-integration.md#verify-a-ci-speedup) separate from gate
+retries and the [merge train budget](#verification-for-a-merge-train).
 
 A red, missing, or unknown mandatory result blocks the transition that
 depends on it. Another green test, a review PASS, or a residual-risk record
 does not cancel the gate. Changing the gate requires a decision of the rule
 owner; the executor does not replace a mandatory result with weaker evidence.
+
+### Design independent tests
+
+Make each test runnable alone, in any order and alongside other tests.
+Give it fresh mutable state. Keep dependent actions in one scenario and
+the participants of an intentional race concurrent. If a resource cannot
+be isolated, explain why and [serialize only conflicting users](08-environments-and-operations.md#runtime-isolation).
+On success or failure, stop and await all processes the test started
+before removing their state.
+
+Separate preparation from the behavior under test. Exercise sign-in through
+the UI to test sign-in. For a report test, use a helper to create a fresh
+session. Reuse immutable build outputs only when their inputs match,
+including revision and configuration. To locate a bottleneck, time setup,
+execution and cleanup separately. Break down startup, data preparation,
+authentication, requests and waits where they dominate.
+
+Choose the least costly check and runtime that cover the claimed boundary.
+Use a unit test for pure logic. Keep a real browser or a live service
+when the claim depends on its behavior. Import only what the case needs.
+Measure dependency loading and transformation before prebuilding a bundle.
+When moving a test, preserve its [protected baseline](#protected-test-baseline)
+where applicable.
+Show that the same valid inputs succeed and the same violations still fail
+for the expected reasons. If a composite test exhausts its deadline, split
+independent assertions while preserving the original guarantees and path.
+
+### Verify distributed tests
+
+For a sharded suite, have CI discover the full selected inventory without
+sharding, independently of the shard reports. Use the same revision and
+trusted selection rules. Give each parameter row and each required runtime
+combination a distinct stable case ID. If jobs select checks independently,
+verify that each reports the expected selection mode and scope.
+
+At the final check, require every shard report for that revision and
+compare initial results against the inventory by ID. Require one result
+per expected case. Reject missing, duplicate and unexpected IDs even when
+the totals match. Record skips and retries separately and apply the
+project's explicit policy. Fail the check on an unauthorized skip or retry.
+A retry cannot fill a missing initial result or turn a failure into a
+first-attempt pass.
+
+When changing the split or its verification, show that a complete run
+passes and that a missing shard, a duplicate replacing another case and
+conflicting selections each fail where applicable.
 
 ## Cost and stability of end-to-end suites
 
@@ -292,9 +332,10 @@ test runner.
 
 Report queue time, the duration of each shard, and the distribution of
 scenario durations, as the [defaults](../defaults/end-to-end-suites.md#run-record-and-report)
-list them. A growing queue means too few runners; one growing shard, an
-uneven split; a growing sum, expensive scenarios. Split CI work across
-jobs by the [pipeline rules](07-integration.md#pipeline-and-release).
+list them. If queues grow, check runner availability. If one shard grows,
+check the split by duration. If total runner time grows, check scenario
+and setup costs. [Trace the critical path](07-integration.md#trace-the-ci-critical-path)
+before redistributing work.
 
 ## Verification for a merge train
 

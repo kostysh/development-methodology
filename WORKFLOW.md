@@ -92,6 +92,26 @@ Steps 2–5 are performed only to the extent that the task changes their area.
 For a change within an accepted SPEC, continue with the first applicable
 step from steps 6–8.
 
+### Optimize tests and CI together
+
+When an optimization spans suites or jobs, group the work within the
+applicable route into three stages.
+
+1. **Diagnose.** Record baseline timings, affected cases, the defects they
+   must detect and any instability. [Trace the critical path](method/07-integration.md#trace-the-ci-critical-path).
+2. **Experiment.** Try independent changes on representative cases. Check
+   [isolation and setup costs](method/06-verification.md#design-independent-tests)
+   and [cache safety](method/07-integration.md#cache-ci-inputs-safely) where
+   applicable. Keep the smallest effective combination.
+3. **Integrate.** Review the combined change in one PR, including security
+   where relevant. [Compare full runs](method/07-integration.md#verify-a-ci-speedup),
+   verify coverage and resolve findings. Integrate through the project's
+   route only after confirming the gain and preserving the checks. Verify
+   the integrated revision and [clean up](method/07-integration.md#finishing-git-work).
+
+Split the work when risks need separate treatment, approvals differ or a
+combined comparison cannot establish the effect.
+
 ## Document or research
 
 1. Name the assignment, reader, result, and the completeness boundary of the

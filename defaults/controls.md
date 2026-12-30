@@ -104,6 +104,20 @@ emitting them. An installation that permits particular skips needs its own
 trusted skip evidence. Preserve the export command exit status before using
 its file. The packaged admission workflow runs the same exporter logic.
 
+## Compare CI runs
+
+For a [substantial CI optimization](../method/07-integration.md#verify-a-ci-speedup),
+start with three full runs with warm caches per revision when caching
+applies. For an uncached workflow use the same sample with clean starts.
+Keep cold and warm runs in separate groups.
+
+For each group, report the mean, median and range of elapsed time from
+workflow start to the final required result for successful runs. Give the
+number of first-attempt passes out of all runs, including failures. Show
+the sum of job durations alongside elapsed time. Count overlapping jobs
+separately in that sum. Flag early failures so they cannot appear as a
+speedup.
+
 ## Run with a shared resource
 
 Provision one protected lock directory on a filesystem that provides

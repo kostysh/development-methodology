@@ -4,6 +4,17 @@ These entries are for a project that updates its copy of the package
 ([update procedure](ADOPTION.md#updating-the-methodology)). Each version
 states what requires action in the adopting project.
 
+## Unreleased
+
+- When adding or moving tests, check [isolation and runtime choice](method/06-verification.md#design-independent-tests).
+  For sharded suites, compare case IDs against an independent inventory
+  and exercise missing, duplicate and conflicting reports. Keep the
+  project's skip and retry policy.
+- For [test and CI optimizations](WORKFLOW.md#optimize-tests-and-ci-together),
+  trace the critical path, verify any cache changes and compare equivalent
+  runs. The [sample size](defaults/controls.md#compare-ci-runs) is a starting
+  point for substantial changes. Existing admission rules still apply.
+
 ## 5.6.0
 
 - Update through the [existing procedure](ADOPTION.md#updating-the-methodology).

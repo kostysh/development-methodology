@@ -4,7 +4,11 @@ These entries are for a project that updates its copy of the package
 ([update procedure](ADOPTION.md#updating-the-methodology)). Each version
 states what requires action in the adopting project.
 
-## Unreleased
+## 5.7.0
+
+- Follow the [update procedure](ADOPTION.md#updating-the-methodology).
+  Keep the filled profile and existing checks. This release adds guidance
+  for test and CI performance. The companion's behavior is unchanged.
 
 - When adding or moving tests, check [isolation and runtime choice](method/06-verification.md#design-independent-tests).
   For sharded suites, compare case IDs against an independent inventory
